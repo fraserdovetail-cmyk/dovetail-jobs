@@ -3690,10 +3690,26 @@ let mcmNewColIdx = 0; // selected colour index in add-new form
 
 function contractorsAllCols(){
   // Merge built-in SCHED_COLS with custom contractors (before 'notes' entry)
-  const base = SCHED_COLS.filter(c=>c.id!=='notes');
+  // Custom columns are also kept in SCHED_COLS (contractorsSyncCols), so skip them here
+  const customIds = new Set(customContractors.map(c=>c.id));
+  const base = SCHED_COLS.filter(c=>c.id!=='notes'&&!customIds.has(c.id));
   const notes = SCHED_COLS.find(c=>c.id==='notes');
   const custom = customContractors.map(c=>({...c}));
   return [...base, ...custom, notes];
+}
+
+// Keep SCHED_COLS in step with customContractors. The grid, chips and printouts read
+// SCHED_COLS only, so without this added contractors vanish after a refresh.
+function contractorsSyncCols(){
+  const had = new Set(SCHED_COLS.map(c=>c.id));
+  for(let i=SCHED_COLS.length-1;i>=0;i--){
+    if(String(SCHED_COLS[i].id).startsWith('custom_')) SCHED_COLS.splice(i,1);
+  }
+  customContractors.forEach(c=>{
+    const ni = SCHED_COLS.findIndex(x=>x.id==='notes');
+    SCHED_COLS.splice(ni,0,{...c});
+    if(!had.has(c.id)) schedCols.add(c.id); // visible by default, like the built-in columns
+  });
 }
 
 function contractorsSaveLocal(){
@@ -3703,6 +3719,7 @@ function contractorsSaveLocal(){
 }
 function contractorsLoadLocal(){
   try{ const r=localStorage.getItem('dtv_contractors_v1'); if(r) customContractors=JSON.parse(r); }catch(e){}
+  contractorsSyncCols();
   try{
     const r=localStorage.getItem('dtv_builtin_labels_v1');
     if(r){ builtinLabelOverrides=JSON.parse(r);
@@ -3725,9 +3742,11 @@ async function contractorsLoadFromAPI(){
     const d=await apiCall({action:'getContractors'});
     if(d&&Array.isArray(d.contractors)){
       customContractors=d.contractors;
+      contractorsSyncCols();
       contractorsSaveLocal();
       schedRenderToggles();
       schedRenderDropdown();
+      schedRender();
     }
   }catch(e){ console.warn('Contractors load failed, using local',e); }
 }
@@ -3781,7 +3800,7 @@ function mcmRender(){
   const builtinIds = new Set(SCHED_COLS.map(c=>c.id));
 
   // Built-in contractors — editable names + phones
-  const builtinRows = SCHED_COLS.filter(c=>c.id!=='notes'&&c.id!=='tom'&&c.id!=='fraser').map(c=>`
+  const builtinRows = SCHED_COLS.filter(c=>c.id!=='notes'&&c.id!=='tom'&&c.id!=='fraser'&&!String(c.id).startsWith('custom_')).map(c=>`
     <div class="mcm-row" id="mcm-row-${c.id}">
       <div class="mcm-dot" style="background:${c.avatar}"></div>
       <input class="mcm-name-input" id="mcm-inp-${c.id}" value="${esc(c.label)}"
@@ -3913,15 +3932,14 @@ function mcmAddNew(){
   const short = name.replace(/[^A-Z]/g,'').substring(0,2) || name.substring(0,2).toUpperCase();
   const entry = {id, label:name, short, phone, bg:pal.bg, border:pal.border, text:pal.text, avatar:pal.avatar};
   customContractors.push(entry);
-  // Insert into SCHED_COLS before 'notes'
-  const ni = SCHED_COLS.findIndex(c=>c.id==='notes');
-  SCHED_COLS.splice(ni,0,{...entry});
+  contractorsSyncCols();
   inp.value=''; const pi=document.getElementById('mcm-new-phone'); if(pi) pi.value='';
   schedRenderToggles();
   schedRenderDropdown();
   contractorsSaveToAPI();
+  schedRender();
   mcmRender();
-  showToast('Contractor added — toggle it on in the bar');
+  showToast('Contractor added');
 }
 
 
