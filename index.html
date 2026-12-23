@@ -888,6 +888,19 @@ textarea.pp-input{resize:vertical;min-height:80px}
   border-right:1px solid var(--border);
   overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
 }
+/* drag to reorder contractor columns */
+.sch-col-hd.col-movable{flex-direction:column;gap:3px;padding:7px 6px 5px;cursor:grab}
+.sch-col-hd .col-hd-txt{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.col-grip{width:14px;height:6px;flex-shrink:0;opacity:0.45;background-image:radial-gradient(currentColor 1px,transparent 1.3px);background-size:5px 3px}
+.col-movable:hover .col-grip{opacity:0.9}
+.col-toggle-btn.col-movable{cursor:grab}
+.col-toggle-btn .col-grip{width:6px;height:10px;background-size:3px 5px;margin-left:1px}
+.col-movable{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.col-movable.col-dragging{opacity:0.35}
+.col-drag-clone{position:fixed !important;z-index:9999;pointer-events:none;margin:0 !important;opacity:0.95;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,0.28);transform:scale(1.05)}
+.col-drag-line{position:fixed;z-index:9998;width:4px;border-radius:2px;background:var(--green);pointer-events:none;display:none}
+body.col-drag-on,body.col-drag-on *{cursor:grabbing !important}
+.col-reset-btn{background:none;border:none;padding:4px 6px;font-size:11px;font-family:'Inter',sans-serif;color:var(--sage-dark);text-decoration:underline;cursor:pointer;display:none}
 /* day rows */
 .sched-day-row{display:flex;border-bottom:1px solid var(--border);transition:background 0.1s;min-height:66px}
 .sched-day-row:hover{background:rgba(74,144,32,0.015)}
@@ -1618,8 +1631,9 @@ body.bl-lock{overflow:hidden}
       <span class="sched-col-toggles-label" style="margin-right:0">Contractors</span>
       <span id="sched-col-toggles-dynamic" style="display:contents"></span>
       <span style="width:1px;height:14px;background:var(--border);margin:0 4px;flex-shrink:0"></span>
-      <button class="col-toggle-btn active" data-col="notes" onclick="schedToggleCol('notes',this)"><span class="ctb-dot" style="background:var(--hint)"></span>Notes/Orders</button>
+      <button class="col-toggle-btn active" data-col="notes" onclick="schedToggleCol('notes',this)" style="background:var(--surface);border-color:var(--border);color:var(--muted)"><span class="ctb-dot" style="background:var(--hint)"></span>Notes/Orders</button>
       <button class="sched-manage-trades-btn" onclick="mcmOpen()" title="Add / edit contractors">+</button>
+      <button class="col-reset-btn" id="col-reset-btn" onclick="colOrderReset()">Reset order</button>
     </div>
 
     <!-- Unscheduled tray -->
@@ -3688,6 +3702,230 @@ const CUSTOM_COL_PALETTE = [
 let customContractors = []; // [{id,label,short,bg,border,text,avatar}]
 let mcmNewColIdx = 0; // selected colour index in add-new form
 
+// ─── CONTRACTOR COLUMN ORDER (drag to move) ───────────────────────────────
+//  Tom and Fraser stay first and Notes/Orders stays last; everything between
+//  can be dragged, by its calendar heading or its button in the Columns bar.
+//  The order is kept on the device and also in schedEntries as one undated
+//  'colorder' item (like fun coupons), so it syncs with no Code.gs change.
+const COLORDER_COL='colorder';
+const COL_FIXED=['tom','fraser','notes'];
+let colOrder={order:[],updatedAt:0};
+let colPress=null;        // set from press until release
+let schedSaveSeq=0, schedSaving=null, schedUnsynced=false;
+
+function colIsMovable(id){ return !COL_FIXED.includes(id); }
+const COL_DEFAULT_IDS=SCHED_COLS.map(c=>c.id);
+
+// Columns not in the saved order (e.g. newly added) go after the ordered ones
+function colOrderSort(cols){
+  const rank=c=>{
+    if(c.id==='tom') return -2;
+    if(c.id==='fraser') return -1;
+    if(c.id==='notes') return 1e6;
+    const i=colOrder.order.indexOf(c.id);
+    if(i>-1) return i;
+    const d=COL_DEFAULT_IDS.indexOf(c.id);
+    return 1000+(d>-1?d:500); // equal ranks keep the sequence they were added in
+  };
+  return cols.sort((a,b)=>rank(a)-rank(b));
+}
+function colOrderApply(){ colOrderSort(SCHED_COLS); }
+
+function colOrderClean(o){
+  if(!o||!Array.isArray(o.order)) return null;
+  return {order:o.order.filter(x=>typeof x==='string'&&colIsMovable(x)),updatedAt:Number(o.updatedAt)||0};
+}
+function colOrderSaveLocal(){ try{ localStorage.setItem('dtv_col_order_v1',JSON.stringify(colOrder)); }catch(e){} }
+function colOrderLoadLocal(){
+  try{ const o=colOrderClean(JSON.parse(localStorage.getItem('dtv_col_order_v1')||'null')); if(o) colOrder=o; }catch(e){}
+  colOrderApply();
+}
+function colOrderPutInEntries(){
+  schedEntries=schedEntries.filter(e=>e.col!==COLORDER_COL);
+  schedEntries.push({id:'colorder',col:COLORDER_COL,type:'colorder',text:'',order:[...colOrder.order],start:'',end:'',jobId:'',updatedAt:colOrder.updatedAt});
+}
+// Newest order wins. Returns true if this device's is newer and needs sending.
+function colOrderFromEntries(){
+  const shared=colOrderClean(schedEntries.find(e=>e.col===COLORDER_COL));
+  if(shared&&shared.updatedAt>=colOrder.updatedAt){
+    colOrder=shared; colOrderSaveLocal(); colOrderApply(); return false;
+  }
+  if(!colOrder.updatedAt) return false;
+  const hadBookings=schedEntries.length>0;
+  colOrderPutInEntries();
+  return hadBookings; // an empty reply may be a server hiccup: never save over it
+}
+
+function colOrderSet(order,msg){
+  colOrder={order,updatedAt:Math.max(Date.now(),colOrder.updatedAt+1)};
+  colOrderSaveLocal(); colOrderApply(); colOrderPutInEntries(); schedSaveLocal();
+  schedRenderToggles(); schedRenderDropdown(); schedRender();
+  showToast(msg);
+  colOrderPush();
+}
+function colOrderReset(){ colOrderSet([],'Columns back to standard order'); }
+
+// Saving sends the whole schedule, so fetch the latest first: moving a column on
+// a page left open for days must not put old bookings back over newer ones.
+async function colOrderPush(){
+  if(!isOnline) return; // kept on this device, sent next time the portal loads
+  try{ await schedSaving; }catch(e){}
+  if(schedUnsynced){ schedSaveToAPI(); return; } // bookings here haven't been sent yet
+  const seq=schedSaveSeq;
+  try{
+    const d=await apiCall({action:'getSchedule'});
+    if(seq!==schedSaveSeq) return; // something else saved meanwhile and took the order with it
+    if(!d||!Array.isArray(d.entries)||!d.entries.length) return;
+    schedEntries=d.entries;
+    colOrderPutInEntries();
+    schedRender();
+    await schedSaveToAPI();
+  }catch(e){ console.warn('Column order not synced yet',e); }
+}
+
+// Move a column next to another. Hidden columns keep their place in the list.
+function colMove(id,targetId,after){
+  const ids=SCHED_COLS.map(c=>c.id).filter(colIsMovable);
+  const before=ids.join();
+  const list=ids.filter(x=>x!==id);
+  let at;
+  if(targetId==='tom'||targetId==='fraser') at=0;
+  else if(targetId==='notes') at=list.length;
+  else { at=list.indexOf(targetId); if(at<0) return; if(after) at++; }
+  list.splice(at,0,id);
+  if(list.join()===before) return;
+  const c=SCHED_COLS.find(x=>x.id===id);
+  colOrderSet(list,(c?c.label:'Column')+' moved');
+}
+
+function colDragInit(){
+  const HOLD_MS=350, SLOP=8;
+  const header=document.getElementById('sched-col-header-outer');
+  const bar=document.getElementById('sched-col-toggles-dynamic');
+  if(!header||!bar) return;
+  let swallowClick=false;
+
+  function press(el,x,y,touch){
+    colPress={el,id:el.dataset.col,inHeader:header.contains(el),x0:x,y0:y,x,y,touch,active:false,target:null,redraw:false};
+    if(touch) colPress.timer=setTimeout(start,HOLD_MS);
+  }
+  function start(){
+    const p=colPress; if(!p||p.active) return;
+    p.active=true;
+    const r=p.el.getBoundingClientRect();
+    p.dx=p.x-r.left; p.dy=p.y-r.top;
+    p.clone=p.el.cloneNode(true);
+    p.clone.classList.add('col-drag-clone');
+    p.clone.style.width=r.width+'px'; p.clone.style.height=r.height+'px';
+    p.line=document.createElement('div'); p.line.className='col-drag-line';
+    document.body.append(p.clone,p.line);
+    p.el.classList.add('col-dragging');
+    document.body.classList.add('col-drag-on');
+    if(p.touch&&navigator.vibrate) try{ navigator.vibrate(20); }catch(e){}
+    update();
+    if(p.inHeader) p.raf=requestAnimationFrame(autoScroll);
+  }
+  function update(){
+    const p=colPress;
+    // on touch, lift it above the finger so the name stays readable
+    p.clone.style.left=Math.max(4,Math.min(window.innerWidth-p.clone.offsetWidth-4,p.x-p.dx))+'px';
+    p.clone.style.top=(p.y-p.dy-(p.touch?34:0))+'px';
+    const els=[...(p.inHeader?header:bar).querySelectorAll('[data-col]')];
+    let best=null,bestD=Infinity;
+    els.forEach(el=>{
+      const r=el.getBoundingClientRect();
+      const dx=Math.max(r.left-p.x,0,p.x-r.right);
+      const dy=p.inHeader?0:Math.max(r.top-p.y,0,p.y-r.bottom);
+      const d=dx+dy*4; // buttons wrap over rows: favour the row being pointed at
+      if(d<bestD){ bestD=d; best={el,r}; }
+    });
+    if(!best){ p.target=null; p.line.style.display='none'; return; }
+    const id=best.el.dataset.col;
+    let after=p.x>best.r.left+best.r.width/2;
+    if(id==='notes') after=false;
+    let edge=after?best.r.right:best.r.left;
+    if(id==='tom'||id==='fraser'){ // always lands straight after Fraser/Tom
+      after=true;
+      edge=els.filter(e=>e.dataset.col==='tom'||e.dataset.col==='fraser').pop().getBoundingClientRect().right;
+    }
+    p.target={id,after};
+    const gap=p.inHeader?0:(after?2.5:-2.5);
+    p.line.style.display='block';
+    p.line.style.left=(edge+gap-2)+'px';
+    p.line.style.top=(best.r.top-(p.inHeader?0:2))+'px';
+    p.line.style.height=(p.inHeader?window.innerHeight-best.r.top:best.r.height+4)+'px';
+  }
+  // Holding near either side scrolls the calendar along
+  function autoScroll(){
+    const p=colPress; if(!p||!p.active) return;
+    const body=document.getElementById('sched-scroll'), r=body.getBoundingClientRect(), EDGE=56;
+    const l=p.x-r.left, rt=r.right-p.x;
+    const v=l<EDGE?-Math.min(1,(EDGE-l)/EDGE):rt<EDGE?Math.min(1,(EDGE-rt)/EDGE):0;
+    if(v){ body.scrollLeft+=v*12; header.scrollLeft=body.scrollLeft; update(); }
+    p.raf=requestAnimationFrame(autoScroll);
+  }
+  function end(drop){
+    const p=colPress; if(!p) return;
+    colPress=null;
+    clearTimeout(p.timer); cancelAnimationFrame(p.raf);
+    if(p.active){
+      p.clone.remove(); p.line.remove();
+      p.el.classList.remove('col-dragging');
+      document.body.classList.remove('col-drag-on');
+    }
+    if(p.redraw){ schedRenderToggles(); schedRender(); }
+    if(drop&&p.active&&p.target&&p.target.id!==p.id) colMove(p.id,p.target.id,p.target.after);
+  }
+
+  // Mouse: drag straight away. A click without moving still shows/hides.
+  document.addEventListener('mousedown',ev=>{
+    swallowClick=false;
+    if(ev.button!==0||colPress) return;
+    const el=ev.target.closest('.col-movable'); if(!el) return;
+    ev.preventDefault();
+    press(el,ev.clientX,ev.clientY,false);
+  });
+  document.addEventListener('mousemove',ev=>{
+    const p=colPress; if(!p||p.touch) return;
+    if(!ev.buttons){ end(false); return; } // released outside the window
+    p.x=ev.clientX; p.y=ev.clientY;
+    if(!p.active&&Math.hypot(p.x-p.x0,p.y-p.y0)>5) start();
+    if(p.active) update();
+  });
+  document.addEventListener('mouseup',()=>{
+    if(!colPress||colPress.touch) return;
+    swallowClick=colPress.active;
+    end(true);
+  });
+  document.addEventListener('click',ev=>{
+    if(!swallowClick) return;
+    swallowClick=false; ev.stopPropagation(); ev.preventDefault();
+  },true);
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&colPress&&colPress.active){ swallowClick=!colPress.touch; end(false); } });
+
+  // Touch: hold, then drag. A swipe still scrolls and a tap still shows/hides.
+  [header,bar].forEach(box=>{
+    box.addEventListener('touchstart',ev=>{
+      if(ev.touches.length>1){ end(false); return; }
+      const el=ev.target.closest('.col-movable'); if(!el||colPress) return;
+      press(el,ev.touches[0].clientX,ev.touches[0].clientY,true);
+    },{passive:true});
+    box.addEventListener('touchmove',ev=>{
+      const p=colPress; if(!p||!p.touch) return;
+      p.x=ev.touches[0].clientX; p.y=ev.touches[0].clientY;
+      if(p.active){ ev.preventDefault(); update(); }
+      else if(Math.hypot(p.x-p.x0,p.y-p.y0)>SLOP) end(false);
+    },{passive:false});
+    box.addEventListener('touchend',ev=>{
+      if(!colPress||!colPress.touch) return;
+      if(colPress.active&&ev.cancelable) ev.preventDefault(); // no tap after a drag
+      end(true);
+    },{passive:false});
+    box.addEventListener('touchcancel',()=>end(false),{passive:true});
+    box.addEventListener('contextmenu',ev=>{ if(colPress&&colPress.touch) ev.preventDefault(); });
+  });
+}
+
 function contractorsAllCols(){
   // Merge built-in SCHED_COLS with custom contractors (before 'notes' entry)
   // Custom columns are also kept in SCHED_COLS (contractorsSyncCols), so skip them here
@@ -3695,7 +3933,7 @@ function contractorsAllCols(){
   const base = SCHED_COLS.filter(c=>c.id!=='notes'&&!customIds.has(c.id));
   const notes = SCHED_COLS.find(c=>c.id==='notes');
   const custom = customContractors.map(c=>({...c}));
-  return [...base, ...custom, notes];
+  return colOrderSort([...base, ...custom, notes]);
 }
 
 // Keep SCHED_COLS in step with customContractors. The grid, chips and printouts read
@@ -3710,6 +3948,7 @@ function contractorsSyncCols(){
     SCHED_COLS.splice(ni,0,{...c});
     if(!had.has(c.id)) schedCols.add(c.id); // visible by default, like the built-in columns
   });
+  colOrderApply();
 }
 
 function contractorsSaveLocal(){
@@ -3760,16 +3999,19 @@ async function contractorsSaveToAPI(){
 function schedRenderToggles(){
   const bar = document.getElementById('sched-col-toggles-dynamic');
   if(!bar) return;
+  if(colPress){ colPress.redraw=true; return; } // mid-drag: redraw when it ends
+  document.getElementById('col-reset-btn').style.display=colOrder.order.length?'inline-block':'none';
   const allCols = contractorsAllCols();
   // Built-in contractor cols (fixed, no delete)
   const builtinIds = SCHED_COLS.filter(c=>c.id!=='notes').map(c=>c.id);
-  bar.innerHTML = allCols.filter(c=>c.id!=='notes').map(c=>{
+  // Tom and Fraser have their own fixed buttons in the page, so they are left out here
+  bar.innerHTML = allCols.filter(c=>colIsMovable(c.id)).map(c=>{
     const active = schedCols.has(c.id);
     const activeStyle = active ? `background:${c.bg};border-color:${c.border};color:${c.text}` : '';
-    return `<button class="col-toggle-btn${active?' active':''}" data-col="${c.id}"
+    return `<button class="col-toggle-btn col-movable${active?' active':''}" data-col="${c.id}" title="Tap to show or hide, drag to move"
       onclick="schedToggleCol('${c.id}',this)"
       style="${activeStyle}">
-      <span class="ctb-dot" style="background:${c.avatar}"></span>${esc(c.label)}
+      <span class="ctb-dot" style="background:${c.avatar}"></span>${esc(c.label)}<span class="col-grip"></span>
     </button>`;
   }).join('');
 }
@@ -3957,8 +4199,11 @@ async function schedLoadFromAPI(){
     const d=await apiCall({action:'getSchedule'});
     if(d&&Array.isArray(d.entries)){
       schedEntries=d.entries;
+      const orderToSend=colOrderFromEntries(); // take the shared column order, or keep a newer one from this device
       schedSaveLocal(); // update local backup
+      schedRenderToggles(); schedRenderDropdown();
       schedRender();
+      if(orderToSend) schedSaveToAPI();
     }
   }catch(e){
     console.warn('Schedule API load failed, using local cache',e);
@@ -3966,14 +4211,19 @@ async function schedLoadFromAPI(){
 }
 
 async function schedSaveToAPI(){
+  schedSaveSeq++;
   schedSaveLocal(); // always save locally first
   if(!isOnline){
+    schedUnsynced=true;
     showToast('Saved locally — will sync when back online');
     return;
   }
   try{
-    await apiCall({action:'saveSchedule',entries:schedEntries});
+    schedSaving=apiCall({action:'saveSchedule',entries:schedEntries});
+    await schedSaving;
+    schedUnsynced=false;
   }catch(e){
+    schedUnsynced=true;
     console.warn('Schedule save to API failed',e);
     showToast('Schedule save failed — stored locally');
   }
@@ -4396,6 +4646,7 @@ function schedVirtualInvoices(){
 
 function schedRender(){
   if(!schedViewStart) return;
+  if(colPress){ colPress.redraw=true; return; } // mid column drag: redraw when it ends
   document.documentElement.style.setProperty('--sched-row-h', '52px');
   const dates=schedGetDates();
   const today=schedDateStr(new Date());
@@ -4421,8 +4672,8 @@ function schedRender(){
   // Column headers
   const hdEl=document.getElementById('sched-col-headers');
   hdEl.innerHTML=`<div class="sch-day-spacer"></div>`+activeCols.map(c=>`
-    <div class="sch-col-hd" style="width:${colW}px;background:${c.bg};color:${c.text}">
-      ${esc(c.label)}
+    <div class="sch-col-hd${colIsMovable(c.id)?' col-movable':''}" data-col="${c.id}"${colIsMovable(c.id)?' title="Drag to move this column"':''} style="width:${colW}px;background:${c.bg};color:${c.text}">
+      <span class="col-hd-txt">${esc(c.label)}</span>${colIsMovable(c.id)?'<span class="col-grip"></span>':''}
     </div>`).join('');
 
   // Grid body
@@ -4556,7 +4807,7 @@ function schedRenderFooter(dates){
       <div class="sf-dot" style="background:${c.avatar}"></div>
       <span>${c.label}: ${counts[c.id]||0} day${(counts[c.id]||0)!==1?'s':''}</span>
     </div>`).join('')+
-    `<span style="margin-left:auto;color:var(--hint);font-size:11px">${schedEntries.filter(e=>!e.isPlaceholder&&e.col!==TODO_COL&&e.col!==COUPON_COL).length} entries · Drag to reschedule</span>`;
+    `<span style="margin-left:auto;color:var(--hint);font-size:11px">${schedEntries.filter(e=>!e.isPlaceholder&&e.col!==TODO_COL&&e.col!==COUPON_COL&&e.col!==COLORDER_COL).length} entries · Drag to reschedule</span>`;
 }
 
 // ─── DRAG & DROP ───
@@ -6226,9 +6477,11 @@ window.addEventListener('resize', updateSchedHeaderTop);
 
 function schedInit(){
   schedLoadLocal();
+  colOrderLoadLocal();
   contractorsLoadLocal();
   schedViewStart=schedGetMonday(new Date());
   schedInitTouchDrag();
+  colDragInit();
   schedRenderToggles();
   schedRenderDropdown();
   schedLoadFromAPI();
