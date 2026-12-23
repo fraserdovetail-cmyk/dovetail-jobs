@@ -975,6 +975,16 @@ body.col-drag-on,body.col-drag-on *{cursor:grabbing !important}
   border-color: #16A34A;
   opacity: 1;
 }
+/* hover overview — opens under a schedule tile (laptop only) */
+.chip-peek{
+  position:fixed;z-index:60;pointer-events:none;width:270px;max-width:calc(100vw - 16px);
+  max-height:60vh;overflow:hidden;padding:10px 12px;border:1px solid;border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.2);font-size:12px;line-height:1.4;overflow-wrap:anywhere;display:none;
+}
+.chip-peek-title{font-size:13px;font-weight:700}
+.chip-peek-text{margin-top:4px;font-size:13px;white-space:pre-line;color:var(--text)}
+.chip-peek-meta{margin-top:7px;padding-top:7px;border-top:1px solid rgba(0,0,0,0.1);color:var(--text);opacity:0.85}
+.chip-peek-status{margin-top:4px;font-weight:600}
 /* Resize handle — shown on last day of a multi-day entry */
 .chip-resize-wrap{position:relative;display:flex;flex-direction:column}
 .chip-resize-handle{
@@ -4647,6 +4657,7 @@ function schedVirtualInvoices(){
 function schedRender(){
   if(!schedViewStart) return;
   if(colPress){ colPress.redraw=true; return; } // mid column drag: redraw when it ends
+  peekHide(); // the tile it belongs to is about to be replaced
   document.documentElement.style.setProperty('--sched-row-h', '52px');
   const dates=schedGetDates();
   const today=schedDateStr(new Date());
@@ -4709,7 +4720,7 @@ function schedRender(){
         if(e.virtual){
           const job=jobs.find(x=>x.id===e.jobId);
           const jobName=job?(job.name||job.client||''):'';
-          html+=`<div class="sched-chip" style="background:#F0FDF4;border-color:#86EFAC;color:#15803D;cursor:default" title="${esc(e.text+(jobName?' — '+jobName:''))} (from payment links)">
+          html+=`<div class="sched-chip" style="background:#F0FDF4;border-color:#86EFAC;color:#15803D;cursor:default" data-vid="${e.id}">
             <div class="chip-dot" style="background:#16A34A"></div>
             <div class="chip-txt">
               <span class="chip-line-1">£ ${esc(e.text)}</span>
@@ -5219,6 +5230,67 @@ function daypTodoCounts(ds){
 // Full-text to-do chip rendered directly on Tom's and Fraser's grid tiles —
 // unlike a normal sched-chip it never truncates, since the whole point is
 // to be readable at a glance without opening the day panel.
+// ─── HOVER OVERVIEW ───────────────────────────────────────────────────────
+//  Resting the mouse on a tile opens its full text underneath. It ignores the
+//  mouse, so the tile's own buttons, clicks and dragging work as before.
+let peekEl=null, peekFor=null, peekTimer=null;
+
+function peekHide(){
+  clearTimeout(peekTimer); peekFor=null;
+  if(peekEl) peekEl.style.display='none';
+}
+function peekHtml(e){
+  const job=e.jobId?jobs.find(x=>x.id===e.jobId):null;
+  const col=SCHED_COLS.find(c=>c.id===e.col);
+  const fmt=ds=>{ const d=schedParseDate(ds); return DAYP_DOW[d.getDay()].slice(0,3)+' '+d.getDate()+' '+DAYP_MON_S[d.getMonth()]; };
+  const title=job?[job.client,job.name].filter(Boolean).join(' — ')||'Untitled job':'';
+  const end=e.end||e.start;
+  const meta=[(col?col.label+' · ':'')+fmt(e.start)+(end!==e.start?' – '+fmt(end):'')];
+  if(job&&job.address) meta.push(job.address);
+  let status='';
+  if(e.virtual) status='From payment links';
+  else if(e.isPlaceholder) status='Added from the job start date';
+  else if(e.col!=='tom'&&e.col!=='fraser'&&e.col!=='notes'&&e.type!=='note') status=e.confirmed?'✓ Dates confirmed':'Dates not confirmed';
+  const text=(e.virtual?'£ ':'')+(e.text||'');
+  return (title?`<div class="chip-peek-title">${esc(title)}</div>`:'')+
+    (text?`<div class="chip-peek-text">${esc(text)}</div>`:'')+
+    `<div class="chip-peek-meta">${meta.map(m=>`<div>${esc(m)}</div>`).join('')}</div>`+
+    (status?`<div class="chip-peek-status">${status}</div>`:'');
+}
+function peekShow(chip){
+  if(!chip.isConnected) return;
+  const e=chip.dataset.vid?schedVirtualInvoices().find(x=>x.id===chip.dataset.vid):schedEntries.find(x=>x.id===chip.dataset.id);
+  if(!e) return;
+  if(!peekEl){ peekEl=document.createElement('div'); peekEl.className='chip-peek'; document.body.appendChild(peekEl); }
+  const cs=getComputedStyle(chip);
+  peekEl.style.backgroundColor=cs.backgroundColor;
+  peekEl.style.borderColor=cs.borderTopColor;
+  peekEl.style.color=cs.color;
+  peekEl.innerHTML=peekHtml(e);
+  peekEl.style.display='block';
+  const r=(chip.closest('.chip-resize-wrap')||chip).getBoundingClientRect();
+  const w=peekEl.offsetWidth, h=peekEl.offsetHeight, GAP=3;
+  peekEl.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+  peekEl.style.top=(r.bottom+GAP+h<=window.innerHeight-8?r.bottom+GAP:Math.max(8,r.top-GAP-h))+'px';
+}
+function peekInit(){
+  const grid=document.getElementById('sched-grid-body');
+  if(!grid) return;
+  grid.addEventListener('mousemove',ev=>{ // not mouseover, so it returns after a scroll
+    if(!schedIsDesktop()||ev.buttons) return;
+    const chip=ev.target.closest('.sched-chip');
+    if(chip===peekFor) return;
+    peekHide();
+    if(!chip) return;
+    peekFor=chip;
+    peekTimer=setTimeout(()=>peekShow(chip),180);
+  });
+  grid.addEventListener('mouseleave',peekHide);
+  document.addEventListener('mousedown',peekHide,true);
+  document.addEventListener('dragstart',peekHide,true);
+  document.addEventListener('scroll',peekHide,{capture:true,passive:true});
+}
+
 function schedTodoChipHtml(t){
   return `<div class="sched-chip-todo${t.done?' done':''}" data-id="${t.id}"
     draggable="${schedIsDesktop()}"
@@ -6482,6 +6554,7 @@ function schedInit(){
   schedViewStart=schedGetMonday(new Date());
   schedInitTouchDrag();
   colDragInit();
+  peekInit();
   schedRenderToggles();
   schedRenderDropdown();
   schedLoadFromAPI();
