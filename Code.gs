@@ -5,7 +5,7 @@
 //
 //  WHO CAN ASK FOR WHAT
 //    Staff      — every action needs the token that login() gives for a PIN
-//    Customer   — a private link code: that one job, nothing else
+//    Customer   — a private link code AND that link's PIN: that one job, nothing else
 //    Contractor — a private link code: that contractor's own bookings only
 //
 //  SCRIPT PROPERTIES (Project Settings → Script Properties)
@@ -21,6 +21,7 @@
 const SPREADSHEET_ID = '1H40bB1iTibRGz5ZyxLvypPiXd8B7une83Pz87qt0R6E';
 const TZ = 'Europe/London';
 const SESSION_HOURS = 12;
+const CLIENT_DAYS = 30;          // a customer's device is remembered this long after their PIN
 const KEYCODE_DAYS_BEFORE = 3;   // contractors see a key code this many days before they start
 const BACKUP_KEEP_DAYS = 30;
 
@@ -35,9 +36,10 @@ function todayStr() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
 
 const PUBLIC_ACTIONS = {
   login:          function(b) { return login(b.passcode, b.device); },
-  clientView:     function(b) { return clientView(b.link); },
-  clientNote:     function(b) { return clientNote(b.link, b.text); },
-  clientApprove:  function(b) { return clientApprove(b.link, b.extraId, b.value); },
+  clientView:     function(b) { return clientView(b.link, b.access); },
+  clientLogin:    function(b) { return clientLogin(b.link, b.pin); },
+  clientNote:     function(b) { return clientNote(b.link, b.access, b.text); },
+  clientApprove:  function(b) { return clientApprove(b.link, b.access, b.extraId, b.value); },
   contractorView: function(b) { return contractorView(b.link); }
 };
 
@@ -426,7 +428,7 @@ function saveContractors(b) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-//  PRIVATE LINKS — sheet 'Links': type | key | code | created
+//  PRIVATE LINKS — sheet 'Links': type | key | code | created | pin (customers)
 //  To switch a link off, delete its row, or use "New link" in the portal.
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -434,29 +436,48 @@ const NOT_CONTRACTORS = ['notes', 'client-actions', 'invoices', 'todo', 'coupon'
 
 function linkRows() {
   const sheet = getTab('Links');
-  return sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();
+  return sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getValues();
 }
 function removeLinks(type, key) {
   const rows = linkRows(), sheet = getTab('Links');
   for (let i = rows.length - 1; i >= 0; i--) {
-    if (rows[i][0] === type && String(rows[i][1]) === String(key)) sheet.deleteRow(i + 2);
+    if (rows[i][0] === type && String(rows[i][1]) === String(key)) {
+      sheet.deleteRow(i + 2);
+      props().deleteProperty('cfail_' + rows[i][2]);
+    }
   }
 }
 function getLink(type, key, fresh) {
   if ((type !== 'client' && type !== 'contractor') || !key) throw new Error('Unknown link');
   if (type === 'client' && !getJobs().some(function(j) { return j.id === key; })) throw new Error('Save the job first');
   if (type === 'contractor' && NOT_CONTRACTORS.indexOf(key) > -1) throw new Error('Unknown contractor');
-  const found = linkRows().find(function(r) { return r[0] === type && String(r[1]) === String(key); });
-  if (found && !fresh) return { code: String(found[2]) };
+  const sheet = getTab('Links'), rows = linkRows();
+  const at = rows.findIndex(function(r) { return r[0] === type && String(r[1]) === String(key); });
+  if (at > -1 && !fresh) {
+    let pin = String(rows[at][4] || '');
+    if (type === 'client' && !pin) { // link made before PINs were added
+      pin = newPin();
+      sheet.getRange(at + 2, 5).setNumberFormat('@').setValue(pin);
+    }
+    return { code: String(rows[at][2]), pin: pin };
+  }
   removeLinks(type, key);
-  const sheet = getTab('Links');
-  if (sheet.getLastRow() < 1) sheet.getRange(1, 1, 1, 4).setValues([['type', 'key', 'code', 'created']]);
+  sheet.getRange(1, 1, 1, 5).setValues([['type', 'key', 'code', 'created', 'pin']]);
   // Starts with a letter so Sheets always keeps it as text
   const code = 'k' + Utilities.getUuid().replace(/-/g, '');
-  const range = sheet.getRange(sheet.getLastRow() + 1, 1, 1, 4);
+  const pin = type === 'client' ? newPin() : '';
+  const range = sheet.getRange(sheet.getLastRow() + 1, 1, 1, 5);
   range.setNumberFormat('@');
-  range.setValues([[type, key, code, todayStr()]]);
-  return { code: code };
+  range.setValues([[type, key, code, todayStr(), pin]]);
+  return { code: code, pin: pin };
+}
+function newPin() {
+  // 6 digits from a secure random id
+  return String(parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 1000000).padStart(6, '0');
+}
+function linkPin(code) {
+  const r = linkRows().find(function(x) { return x[0] === 'client' && sameText(x[2], code); });
+  return r ? String(r[4] || '') : '';
 }
 function linkKey(type, code) {
   code = String(code || '');
@@ -468,14 +489,44 @@ const BAD_LINK = { error: 'This link is no longer active', badLink: true };
 
 // ─── Customer ───
 
-function clientJob(code) {
-  const id = linkKey('client', code);
-  return id ? getJobs().find(function(j) { return j.id === id; }) : null;
+function clientAccess(code, pin, expires) {
+  return expires + '.' + sign('client|' + code + '|' + pin + '|' + expires);
 }
 
-function clientView(code) {
-  const job = clientJob(code);
-  if (!job) return BAD_LINK;
+// Five wrong PINs locks that one link for 15 minutes
+function clientLogin(code, entered) {
+  return withLock(function() {
+    if (!linkKey('client', code)) return BAD_LINK;
+    const key = 'cfail_' + code, pin = linkPin(code);
+    const f = JSON.parse(props().getProperty(key) || '{"n":0,"until":0}');
+    if (f.until > Date.now()) {
+      return { error: 'Too many wrong PINs. Please try again in ' + Math.ceil((f.until - Date.now()) / 60000) + ' minutes, or contact Dovetail.' };
+    }
+    if (!pin || !sameText(String(entered || '').trim(), pin)) {
+      const n = f.n + 1;
+      props().setProperty(key, JSON.stringify(n >= 5 ? { n: 0, until: Date.now() + 15 * 60000 } : { n: n, until: 0 }));
+      return { error: 'That PIN isn\'t right. Please check it and try again.' };
+    }
+    props().deleteProperty(key);
+    return { access: clientAccess(code, pin, Date.now() + CLIENT_DAYS * 86400000) };
+  });
+}
+
+// The job for a link whose PIN has been entered; otherwise { fail: reply }
+function clientJob(code, access) {
+  const id = linkKey('client', code);
+  if (!id) return { fail: BAD_LINK };
+  const expires = Number(String(access || '').split('.')[0]), pin = linkPin(code);
+  if (!pin || !(expires > Date.now()) || !sameText(access, clientAccess(code, pin, expires))) {
+    return { fail: { error: 'Please refresh the page and enter your PIN again', needPin: true } };
+  }
+  const job = getJobs().find(function(j) { return j.id === id; });
+  return job ? { job: job } : { fail: BAD_LINK };
+}
+
+function clientView(code, access) {
+  const who = clientJob(code, access), job = who.job;
+  if (!job) return who.fail;
   const mine = readSchedule().filter(function(e) { return e.jobId === job.id && !e.isPlaceholder && e.start; });
   const c = getContractors();
   const work = mine.filter(function(e) { return NOT_CONTRACTORS.indexOf(e.col) < 0; });
@@ -510,12 +561,14 @@ function clientView(code) {
   };
 }
 
-function clientNote(code, text) {
+function clientNote(code, access, text) {
   text = String(text || '').trim().slice(0, 2000);
   if (!text) return { error: 'Message is empty' };
+  const first = clientJob(code, access);
+  if (first.fail) return first.fail;
   return write(function() {
-    const job = clientJob(code);
-    if (!job) return BAD_LINK;
+    const who = clientJob(code, access), job = who.job;
+    if (!job) return who.fail;
     const notes = parseList(job.clientNotes);
     const dayAgo = Date.now() - 86400000;
     if (notes.filter(function(n) { return n.ts > dayAgo; }).length >= 20) {
@@ -528,10 +581,12 @@ function clientNote(code, text) {
   });
 }
 
-function clientApprove(code, extraId, value) {
+function clientApprove(code, access, extraId, value) {
+  const first = clientJob(code, access);
+  if (first.fail) return first.fail;
   return write(function() {
-    const job = clientJob(code);
-    if (!job) return BAD_LINK;
+    const who = clientJob(code, access), job = who.job;
+    if (!job) return who.fail;
     const extras = parseList(job.extras);
     const x = extras.find(function(e) { return String(e.id) === String(extraId); });
     if (!x) return { error: 'That extra has been removed — please refresh the page' };

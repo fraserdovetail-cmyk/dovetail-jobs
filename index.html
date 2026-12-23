@@ -784,6 +784,23 @@ textarea.pp-input{resize:vertical;min-height:80px}
   #modal .pmt-date-row,#modal .pmt-exinv-row{margin-left:0 !important;flex-wrap:wrap}
   #modal .pmt-row-label{min-width:84px}
 }
+.ca-step{padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.ca-lbl{font-size:13px;font-weight:600;margin-bottom:6px}
+.ca-url{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-bottom:10px}
+.ca-pin{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;letter-spacing:0.08em;margin-bottom:10px}
+.ca-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ca-btns .clm-btn{padding:9px 14px}
+.ca-note{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.cv-job-hd:has(.cv-job-name:empty){display:none}
+.clm-ft{gap:8px}
+.cv-gate{padding:22px 18px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius)}
+.cv-gate label{display:block;font-size:17px;font-weight:600;margin-bottom:6px}
+.cv-gate p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.cv-gate input{width:100%;max-width:240px;display:block;padding:12px 14px;font-size:24px;letter-spacing:0.25em;font-family:'JetBrains Mono',monospace;border:1px solid var(--border-strong);border-radius:var(--radius-sm);margin-bottom:12px}
+.cv-gate input:focus{outline:2px solid var(--sage);outline-offset:1px}
+.cv-gate button{padding:12px 22px;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;background:var(--sage-dark);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer}
+.cv-gate button:disabled{opacity:0.5}
+.cv-gate-err{font-size:14px;color:var(--red);margin-top:12px;line-height:1.4}
 .clm-new{background:var(--white);color:var(--muted);border:1px solid var(--border)}
 .clm-copy{background:var(--green-light);color:var(--green);border:1px solid var(--green-border)}
 .clm-copy:hover{background:#D4EDBA}
@@ -1919,6 +1936,33 @@ body.bl-lock{overflow:hidden}
   </div>
 </div>
 
+<!-- ══ CLIENT LINK AND PIN ══ -->
+<div class="clm-bg" id="ca-modal" style="z-index:450" onclick="if(event.target===this)caClose()">
+  <div class="clm-box">
+    <div class="clm-hd">
+      <span class="clm-title">Client link &amp; PIN — <span id="ca-title"></span></span>
+      <button class="clm-close" onclick="caClose()" aria-label="Close">&#215;</button>
+    </div>
+    <div class="clm-body">
+      <div class="ca-step">
+        <div class="ca-lbl">1. Send the link</div>
+        <div class="ca-url" id="ca-url"></div>
+        <div class="ca-btns"><button class="clm-btn clm-copy" onclick="caEmail('link')">Email link</button><button class="clm-btn clm-new" onclick="caCopy('link')">Copy link</button></div>
+      </div>
+      <div class="ca-step">
+        <div class="ca-lbl">2. Send the PIN separately</div>
+        <div class="ca-pin" id="ca-pin"></div>
+        <div class="ca-btns"><button class="clm-btn clm-copy" onclick="caEmail('pin')">Email PIN</button><button class="clm-btn clm-copy" id="ca-wa" onclick="caWhatsApp()">WhatsApp PIN</button><button class="clm-btn clm-new" onclick="caCopy('pin')">Copy PIN</button></div>
+      </div>
+      <div class="ca-note" id="ca-email"></div>
+    </div>
+    <div class="clm-ft">
+      <button class="clm-btn clm-new" onclick="caReset()">New link &amp; PIN</button>
+      <button class="btn-cancel" onclick="caClose()">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- ══ CONTRACTOR LINKS MODAL ══ -->
 <div class="clm-bg" id="clm-modal" onclick="if(event.target===this)clmClose()">
   <div class="clm-box">
@@ -3042,10 +3086,10 @@ function openJob(id){
       ${!isNew?`<button class="btn-del" onclick="deleteJob('${d.id}')">Delete</button>`:''}
       ${!isNew&&!d.declined&&d.stage===10?`<button class="btn-unarchive" onclick="unarchiveJob('${d.id}')">↩ Unarchive</button>`:''}
       ${!isNew&&d.stage!==10?`<button class="btn-decline${d.declined?' btn-decline-active':''}" onclick="toggleDecline('${d.id}')">${d.declined?'↩ Reinstate':'✕ Decline'}</button>`:''}
-      ${!isNew?`<button class="gcal-export" onclick="copyClientLink('${d.id}')" title="Copy live client portal link to clipboard" style="margin-left:4px">
+      ${!isNew?`<button class="gcal-export" onclick="caOpen('${d.id}')" title="Client link and PIN" style="margin-left:4px">
         <svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-        Client link
-      </button><button class="gcal-export" onclick="resetClientLink('${d.id}')" title="Turn off the current client link and make a new one" style="margin-left:4px">New link</button>`:''}
+        Client link &amp; PIN
+      </button>`:''}
     </div>
     <div class="modal-ft-right">
       <button class="btn-cancel" onclick="closeModal()">Cancel</button>
@@ -6037,7 +6081,8 @@ function requestNotifPermission(){
 async function generateClientLink(){
   if(!schedJobFilter) return;
   const j=jobs.find(x=>x.id===schedJobFilter); if(!j) return;
-  await copyClientLink(j.id);
+  shareModalClose();
+  caOpen(j.id);
 }
 
 // Links carry a long random code, not the job's id. It sits after the # so it
@@ -6055,20 +6100,65 @@ async function copyShareLink(type,key,fresh,done){
   try{ await navigator.clipboard.writeText(url); showToast(done); }
   catch(e){ prompt('Copy this link:',url); }
 }
-function copyClientLink(jobId){ return copyShareLink('client',jobId,false,'Client link copied!'); }
-function resetClientLink(jobId){ return copyShareLink('client',jobId,true,'New client link copied!'); }
+
+// ── Client link and PIN: sent separately, so one message on its own opens nothing
+let _ca=null;
+async function caOpen(jobId){ await caLoad(jobId,false); }
+async function caLoad(jobId,fresh){
+  const j=jobs.find(x=>x.id===jobId); if(!j) return;
+  showToast('Getting link…');
+  let d;
+  try{ d=await apiCall({action:fresh?'resetLink':'getLink',type:'client',key:jobId}); }
+  catch(e){ showToast('Couldn\'t get the link — '+e.message); return; }
+  if(!d.pin){ showToast('The Apps Script needs updating before client links can be sent'); return; }
+  _ca={jobId,pin:d.pin,url:location.origin+location.pathname+'#c='+d.code};
+  document.getElementById('ca-title').textContent=j.client||j.name||'Client';
+  document.getElementById('ca-url').textContent=_ca.url;
+  document.getElementById('ca-pin').textContent=d.pin.slice(0,3)+' '+d.pin.slice(3);
+  document.getElementById('ca-email').textContent=j.email?'Emails go to '+j.email:'No email saved on this job, so you\'ll need to fill in the address.';
+  document.getElementById('ca-wa').style.display=j.phone?'':'none';
+  document.getElementById('ca-modal').classList.add('open');
+  if(fresh) showToast('New link and PIN ready — the old ones no longer work');
+}
+function caClose(){ document.getElementById('ca-modal').classList.remove('open'); _ca=null; document.getElementById('ca-pin').textContent=''; }
+function caReset(){
+  if(_ca&&confirm('Make a new link and PIN?\n\nThe old ones stop working straight away, so you\'ll need to send both again.')) caLoad(_ca.jobId,true);
+}
+async function caCopy(what){
+  const text=what==='pin'?_ca.pin:_ca.url;
+  try{ await navigator.clipboard.writeText(text); showToast(what==='pin'?'PIN copied':'Link copied'); }
+  catch(e){ prompt('Copy this:',text); }
+}
+function caMessage(what){
+  const j=jobs.find(x=>x.id===_ca.jobId)||{}, me=todoOwnerName(currentUser());
+  const hi='Hi '+((j.client||'').trim()||'there')+',\n\n', bye='\n\nKind regards,\n'+me+'\nDovetail Carpentry & Building';
+  // Neither message mentions the job's details, and the PIN message doesn't carry the link
+  return what==='pin'
+    ?{subject:'Your Dovetail PIN',body:hi+'Your PIN for your project page is '+_ca.pin+'.\n\nYou\'ll need it with the link we\'ve sent you separately. Please keep it to yourself.'+bye}
+    :{subject:'Your Dovetail project page',body:hi+'Here is your private project page, where you can see your schedule, extras and payments, and send us a message:\n\n'+_ca.url+'\n\nYou\'ll need a 6-digit PIN to open it, which we\'re sending separately.'+bye};
+}
+function caEmail(what){
+  const j=jobs.find(x=>x.id===_ca.jobId)||{}, m=caMessage(what);
+  const a=document.createElement('a');
+  a.href='mailto:'+encodeURIComponent((j.email||'').trim()).replace(/%40/g,'@')+'?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body.replace(/\n/g,'\r\n'));
+  a.click();
+}
+function caWhatsApp(){
+  const j=jobs.find(x=>x.id===_ca.jobId)||{};
+  window.open('https://wa.me/'+formatWaPhone(j.phone)+'?text='+encodeURIComponent(caMessage('pin').body),'_blank','noopener');
+}
 
 // ══════════════════════════════════════════════════════════════════════════
 //  CLIENT PORTAL: submit note back to Dovetail
 // ══════════════════════════════════════════════════════════════════════════
-let _cvCode='';
+let _cvCode='', _cvAccess='';
 async function cvSubmitNote(){
   const ta=document.getElementById('cv-note-ta');
   const text=(ta?.value||'').trim(); if(!text) return;
   const btn=document.querySelector('.cv-notes-btn'); if(btn) btn.disabled=true;
   const ts=Date.now();
   try{
-    const res=await linkCall({action:'clientNote',link:_cvCode,text});
+    const res=await linkCall({action:'clientNote',link:_cvCode,access:_cvAccess,text});
     if(!res.success) throw new Error(res.error||'');
     ta.value='';
     // Append message to the visible history immediately
@@ -6097,7 +6187,7 @@ async function cvApproveExtra(btn){
   const label=btn.textContent;
   btn.disabled=true; btn.textContent='Sending…';
   try{
-    const res=await linkCall({action:'clientApprove',link:_cvCode,extraId:btn.dataset.id,value:btn.dataset.value});
+    const res=await linkCall({action:'clientApprove',link:_cvCode,access:_cvAccess,extraId:btn.dataset.id,value:btn.dataset.value});
     if(!res.success) throw new Error(res.error||'');
     btn.closest('.cv-extra-approve-row').innerHTML=`<span class="cv-extra-approved">✓ Approved by you on ${fmtExtraTs(res.ts)}</span>`;
   }catch(e){
@@ -6159,6 +6249,7 @@ function initClientView(){
   const m=/^#c=([\w-]+)$/.exec(location.hash||'');
   if(!m) return false;
   _cvCode=m[1];
+  try{ _cvAccess=localStorage.getItem('dtv_client_'+_cvCode.slice(0,9))||''; }catch(e){}
   document.title='Your Dovetail project';
   showOnly('client-view');
   loadClientViewLive();
@@ -6166,11 +6257,41 @@ function initClientView(){
 }
 window.addEventListener('hashchange',()=>{ if(/^#[ct]=/.test(location.hash)) location.reload(); });
 
+// Asks for the PIN. Nothing about the job is shown, or sent, until it's right.
+function cvAskPin(){
+  document.getElementById('cv-months').innerHTML=`<form class="cv-gate" onsubmit="event.preventDefault();cvEnterPin()">
+    <label for="cv-pin">Enter your PIN</label>
+    <p>We've sent you a 6-digit PIN separately from this link.</p>
+    <input id="cv-pin" inputmode="numeric" autocomplete="off" maxlength="7">
+    <button type="submit" id="cv-pin-btn">Open my project</button>
+    <div class="cv-gate-err" id="cv-pin-err" role="alert"></div>
+  </form>`;
+  document.getElementById('cv-pin').focus();
+}
+async function cvEnterPin(){
+  const box=document.getElementById('cv-pin'), btn=document.getElementById('cv-pin-btn'), err=document.getElementById('cv-pin-err');
+  const pin=box.value.replace(/\D/g,'');
+  if(pin.length!==6){ err.textContent='Your PIN has 6 digits.'; box.focus(); return; }
+  btn.disabled=true; err.textContent='';
+  try{
+    const d=await linkCall({action:'clientLogin',link:_cvCode,pin});
+    if(d.badLink){ document.getElementById('cv-months').innerHTML=LINK_OFF; return; }
+    if(!d.access) throw new Error(d.error||'Something went wrong. Please try again.');
+    _cvAccess=d.access;
+    try{ localStorage.setItem('dtv_client_'+_cvCode.slice(0,9),d.access); }catch(e){}
+    loadClientViewLive();
+  }catch(e){
+    err.textContent=e instanceof TypeError?'Connection problem. Please try again.':e.message;
+    btn.disabled=false; box.value=''; box.focus();
+  }
+}
+
 async function loadClientViewLive(){
   const cvMonths=document.getElementById('cv-months');
   cvMonths.innerHTML='<div style="padding:24px;text-align:center;color:#888;font-size:14px">Loading your schedule…</div>';
   try{
-    const d=await linkCall({action:'clientView',link:_cvCode});
+    const d=await linkCall({action:'clientView',link:_cvCode,access:_cvAccess});
+    if(d.needPin){ cvAskPin(); return; }
     if(d.badLink){ cvMonths.innerHTML=LINK_OFF; return; }
     if(!d.job) throw new Error(d.error||'');
     const used=new Set(d.entries.map(e=>e.col));
