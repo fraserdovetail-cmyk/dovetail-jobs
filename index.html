@@ -793,6 +793,13 @@ textarea.pp-input{resize:vertical;min-height:80px}
 .ca-note{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .cv-job-hd:has(.cv-job-name:empty){display:none}
 .clm-ft{gap:8px}
+.cv-chip-note{display:block;font-size:7.5px;font-weight:500;opacity:0.8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-plan{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+.cv-plan-row{padding:10px 0;border-bottom:1px solid var(--border)}
+.cv-plan-row:last-child{border-bottom:none;padding-bottom:0}
+.cv-plan-when{font-size:12px;color:var(--muted);margin-bottom:2px}
+.cv-plan-text{font-size:14px;line-height:1.45;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
+.sem-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
 .cv-gate{padding:22px 18px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius)}
 .cv-gate label{display:block;font-size:17px;font-weight:600;margin-bottom:6px}
 .cv-gate p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:14px}
@@ -1500,6 +1507,7 @@ body.bl-lock{overflow:hidden}
     </div>
     <div class="cv-legend" id="cv-legend"></div>
     <div id="cv-months"></div>
+    <div id="cv-plan"></div>
     <div id="cv-extras"></div>
     <div id="cv-payments"></div>
     <div id="cv-actions"></div>
@@ -1842,6 +1850,7 @@ body.bl-lock{overflow:hidden}
           <select class="sem-input" id="sem-job">
             <option value="">— no job / free text —</option>
           </select>
+        <div class="sem-hint">The client sees this tile and its note on their link. For anything private, use Note / order.</div>
         </div>
         <div>
           <label class="sem-label" id="sem-text-label">Label <span style="color:var(--hint);font-weight:400">(overrides job name)</span></label>
@@ -6326,7 +6335,7 @@ function renderClientView(data){
       if(dow!==0&&dow!==6){
         const ds=schedDateStr(cur);
         if(!dateMap[ds]) dateMap[ds]=[];
-        if(!dateMap[ds].some(x=>x.id===col.id)) dateMap[ds].push({...col,confirmed:e.confirmed});
+        if(!dateMap[ds].some(x=>x.id===col.id)) dateMap[ds].push({...col,confirmed:e.confirmed,entryText:e.text||''});
       }
       cur.setDate(cur.getDate()+1);
     }
@@ -6368,7 +6377,7 @@ function renderClientView(data){
           const isWeekend=c>=5, isToday=ds===todayStr, chips=dateMap[ds]||[];
           const chipsHtml=chips.map(ch=>
             `<div class="cv-chip" style="background:${ch.bg};color:${ch.text}">
-              ${ch.confirmed?'<i class="cv-chip-tick">✓</i>':''}<span>${esc(ch.label)}</span>
+              ${ch.confirmed?'<i class="cv-chip-tick">✓</i>':''}<span>${esc(ch.label)}</span>${ch.entryText?`<span class="cv-chip-note">${esc(ch.entryText)}</span>`:''}
             </div>`).join('');
           const invBadge=invMap[ds]?`<span class="cv-inv-badge">£ ${esc(invMap[ds])}</span>`:'';
           row+=`<td class="${isWeekend?'cv-we':''}${(chips.length||invMap[ds])?' cv-has-work':''}">
@@ -6383,6 +6392,15 @@ function renderClientView(data){
 
     document.getElementById('cv-months').innerHTML=months.map(renderCvMonth).join('');
   }
+
+  // Work planned: the tile notes in full, as the calendar squares only fit a word or two
+  const today=schedDateStr(new Date()), SMO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], SDO=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dayTxt=ds=>{ const d=schedParseDate(ds); return SDO[d.getDay()]+' '+d.getDate()+' '+SMO[d.getMonth()]; };
+  const plan=entries.filter(e=>e.text&&(e.end||e.start)>=today).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0);
+  document.getElementById('cv-plan').innerHTML=plan.length?`<div class="cv-plan"><div class="cv-extras-title">Work planned</div>${plan.map(e=>{
+    const c=cols.find(x=>x.id===e.col);
+    return `<div class="cv-plan-row"><div class="cv-plan-when">${dayTxt(e.start)}${e.end&&e.end!==e.start?' – '+dayTxt(e.end):''}${c?' · '+esc(c.label):''}${e.confirmed?' ✓':''}</div><div class="cv-plan-text">${esc(e.text)}</div></div>`;
+  }).join('')}</div>`:'';
 
   // Extras section
   const extrasEl=document.getElementById('cv-extras');

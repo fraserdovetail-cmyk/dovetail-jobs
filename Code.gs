@@ -543,8 +543,9 @@ function clientView(code, access) {
   }
   return {
     job: { name: job.name, client: job.client, address: job.address, value: job.value },
-    // Tile text is left out on purpose: it is your working note, not the customer's
-    entries: work.map(function(e) { return { col: e.col, start: e.start, end: e.end || e.start, confirmed: !!e.confirmed }; }),
+    // Tile text is shown to the customer as the outline of the work planned.
+    // Private notes belong in Notes/Orders, which is never sent.
+    entries: work.map(function(e) { return { col: e.col, start: e.start, end: e.end || e.start, confirmed: !!e.confirmed, text: e.text || '' }; }),
     custom: c.contractors.filter(function(x) { return used[x.id]; })
       .map(function(x) { return { id: x.id, label: x.label, bg: x.bg, text: x.text }; }),
     labels: labels,
