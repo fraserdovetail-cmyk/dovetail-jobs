@@ -5,6 +5,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <title>Dovetail Job Portal</title>
 <meta name="apple-mobile-web-app-title" content="Dovetail">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
@@ -78,7 +80,7 @@ body{min-height:100vh;overflow-x:hidden}
 }
 /* ── PIN DOTS ── */
 .pin-dots{
-  display:flex;gap:20px;justify-content:center;
+  display:flex;gap:16px;justify-content:center;
   margin-bottom:2.2rem;
 }
 .pin-dot{
@@ -502,6 +504,8 @@ textarea.finput{resize:vertical;min-height:68px;line-height:1.5}
 .pmt-date-lbl{font-size:11px;color:var(--hint);white-space:nowrap}
 .pmt-date{padding:4px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:'Inter',sans-serif;color:var(--text);background:var(--surface);outline:none;transition:border-color 0.15s}
 .pmt-date:focus{border-color:var(--green-mid)}
+.pmt-paid{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text);cursor:pointer;padding:5px 4px}
+.pmt-paid input{width:16px;height:16px;accent-color:var(--green)}
 .pmt-date.has-date{border-color:var(--amber-border);background:var(--amber-light)}
 .pmt-exinv-row{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:128px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
 .pmt-exinv-lbl{font-size:11px;color:var(--muted);white-space:nowrap;min-width:110px;flex-shrink:0}
@@ -517,6 +521,7 @@ textarea.finput{resize:vertical;min-height:68px;line-height:1.5}
 .cv-pmt-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;background:var(--green);color:#fff;border-radius:var(--radius-sm);font-size:12px;font-weight:600;font-family:'Inter',sans-serif;text-decoration:none;white-space:nowrap;transition:background 0.12s}
 .cv-pmt-btn:hover{background:var(--green-mid)}
 .cv-pmt-date{font-size:11px;font-weight:500;padding:2px 7px;border-radius:4px;width:fit-content;margin-top:3px;border:1px solid transparent}
+.cv-pmt-paid{font-size:13px;font-weight:600;color:var(--green);white-space:nowrap}
 .cv-pmt-date-future{background:var(--blue-light);color:var(--blue);border-color:var(--blue-border)}
 .cv-pmt-date-upcoming{background:var(--amber-light);color:var(--amber);border-color:var(--amber-border)}
 .cv-pmt-date-overdue{background:var(--red-light);color:var(--red);border-color:var(--red-border)}
@@ -537,6 +542,15 @@ textarea.finput{resize:vertical;min-height:68px;line-height:1.5}
 .modal-ft{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--border);background:var(--surface)}
 .modal-ft-left{display:flex;gap:8px;align-items:center}
 .modal-ft-right{display:flex;gap:8px}
+.modal-ft{flex-wrap:wrap;gap:10px}
+.modal-ft button{white-space:nowrap}
+.modal-ft-right{margin-left:auto}
+@media(max-width:600px){
+  .modal-ft{padding:12px 14px}
+  .modal-ft-left{width:100%;flex-wrap:wrap;gap:6px}
+  .modal-ft-right{width:100%}
+  .modal-ft-right button{flex:1;justify-content:center}
+}
 .btn-del{padding:8px 14px;background:transparent;color:var(--red);border:1px solid var(--red-border);border-radius:var(--radius-sm);font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.12s;font-weight:500}
 .btn-del:hover{background:var(--red-light)}
 .btn-decline{padding:7px 12px;background:none;border:1px solid var(--border-strong);color:var(--muted);border-radius:var(--radius-sm);font-size:12px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.15s}
@@ -763,6 +777,14 @@ textarea.pp-input{resize:vertical;min-height:80px}
 .clm-name{font-size:13px;font-weight:500;color:var(--text)}
 .clm-meta{font-size:11px;color:var(--hint);margin-top:2px}
 .clm-btn{padding:6px 11px;border-radius:var(--radius-xs);font-size:11px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.12s}
+@media(max-width:600px){
+  .clm-row{flex-wrap:wrap}
+  .clm-row .clm-info{flex:1 1 calc(100% - 30px)}
+  .clm-row .clm-btn{flex:1;text-align:center;padding:9px 6px}
+  #modal .pmt-date-row,#modal .pmt-exinv-row{margin-left:0 !important;flex-wrap:wrap}
+  #modal .pmt-row-label{min-width:84px}
+}
+.clm-new{background:var(--white);color:var(--muted);border:1px solid var(--border)}
 .clm-copy{background:var(--green-light);color:var(--green);border:1px solid var(--green-border)}
 .clm-copy:hover{background:#D4EDBA}
 .clm-wa{background:#DCF8C6;color:#075E54;border:1px solid #B7EBA1}
@@ -1499,6 +1521,8 @@ body.bl-lock{overflow:hidden}
       <div class="pin-dot" id="pd1"></div>
       <div class="pin-dot" id="pd2"></div>
       <div class="pin-dot" id="pd3"></div>
+      <div class="pin-dot" id="pd4"></div>
+      <div class="pin-dot" id="pd5"></div>
     </div>
     <div class="pin-grid">
       <button class="pin-btn" onclick="pinPress('1')"><span class="pin-num">1</span><span class="pin-sub">&nbsp;</span></button>
@@ -2160,7 +2184,6 @@ let schedResizeId = null, schedResizeOrigEnd = null; // for bottom-handle resize
 const CHASE_DAYS = 7;
 
 let jobs = [], saving = false, _durUnit = 'days', _gcalAdded = false, _depositReceived = false, _paymentLinks = {mode:'2',links:['','','','',''],invoiceDates:['','','','',''],extraLinks:['','','','',''],extraDates:['','','','','']};
-let _ctvId=null, _ctvName=null;
 let currentStage = 0, _currentJobLog = [];
 let _pricingJobId = null, _ppSections = [];
 let builtinLabelOverrides = {}; // persisted to localStorage for renamed built-in contractors
@@ -2172,13 +2195,16 @@ let isOnline = navigator.onLine;
 // ══════════════════════════════════════════════════════════════════════════
 //  AUTH — passcode validated server-side; never stored in this file
 // ══════════════════════════════════════════════════════════════════════════
-let _pin = '';
+const PIN_LEN = 6;
+let _pin = '', _appStarted = false;
+
+function authToken(){ return sessionStorage.getItem('dtv_token')||''; }
 
 function pinPress(d){
-  if(_pin.length >= 4) return;
+  if(_pin.length >= PIN_LEN) return;
   _pin += d;
   _updatePinDots();
-  if(_pin.length === 4) doLogin();
+  if(_pin.length === PIN_LEN) doLogin();
 }
 
 function pinDel(){
@@ -2188,48 +2214,55 @@ function pinDel(){
 }
 
 function _updatePinDots(errState){
-  for(let i=0;i<4;i++){
+  for(let i=0;i<PIN_LEN;i++){
     const el = document.getElementById('pd'+i);
     el.classList.toggle('filled', !errState && i < _pin.length);
-    el.classList.toggle('error', !!errState && i < 4);
+    el.classList.toggle('error', !!errState);
   }
+}
+
+function showPortal(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('main-screen').style.display='flex';
+  if(!_appStarted){ _appStarted=true; init(); }
+  else { flushJobs(); loadJobs(); schedSync(); } // signed back in: carry on where we were
+}
+
+// The sign-in ran out (12 hours) or the PIN was changed. Work on screen is kept.
+function sessionExpired(){
+  if(!authToken()) return;
+  sessionStorage.removeItem('dtv_token');
+  _pin=''; _updatePinDots();
+  document.getElementById('main-screen').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-err').textContent='Please enter your PIN again — your work is safe';
 }
 
 async function doLogin(){
   const entered = _pin;
+  const fail = msg => { _pin=''; _updatePinDots(); document.getElementById('login-err').textContent=msg; };
   document.querySelectorAll('.pin-btn').forEach(b=>b.disabled=true);
   document.getElementById('login-err').textContent = '';
   try {
-    const r = await fetch(API,{method:'POST',body:JSON.stringify({action:'validatePasscode',passcode:entered})});
+    let device=''; try{ device=localStorage.getItem('dtv_device')||''; }catch(e){}
+    const r = await fetch(API,{method:'POST',body:JSON.stringify({action:'login',passcode:entered,device})});
     const d = await r.json();
-    if(d.valid){
-      sessionStorage.setItem('dtv','1');
+    if(d.valid&&d.token){
+      sessionStorage.setItem('dtv_token', d.token);
       sessionStorage.setItem('dtv_user', d.user==='fraser'?'fraser':'tom');
-      document.getElementById('login-screen').style.display='none';
-      document.getElementById('main-screen').style.display='flex';
-      init();
+      try{ localStorage.setItem('dtv_device', d.device); }catch(e){}
+      _pin=''; _updatePinDots();
+      showPortal();
     } else if(d.error){
-      _pin = '';
-      _updatePinDots();
-      document.getElementById('login-err').textContent = d.error;
+      fail(/Unknown action/.test(d.error)?'The portal is being updated — please try again shortly':d.error);
     } else {
       _updatePinDots(true);
       const dots = document.getElementById('pin-dots');
       dots.classList.add('pin-shake');
-      setTimeout(()=>{
-        dots.classList.remove('pin-shake');
-        _pin = '';
-        _updatePinDots();
-        document.getElementById('login-err').textContent = 'Incorrect passcode';
-      }, 500);
+      setTimeout(()=>{ dots.classList.remove('pin-shake'); fail('Incorrect PIN'); }, 500);
     }
-  } catch(e){
-    _pin = '';
-    _updatePinDots();
-    document.getElementById('login-err').textContent = 'Connection error — please try again';
-  } finally {
-    document.querySelectorAll('.pin-btn').forEach(b=>b.disabled=false);
-  }
+  } catch(e){ fail('Connection error — please try again'); }
+  finally { document.querySelectorAll('.pin-btn').forEach(b=>b.disabled=false); }
 }
 
 // Physical keyboard support (desktop)
@@ -2238,22 +2271,12 @@ document.addEventListener('keydown', e=>{
   if(e.key>='0'&&e.key<='9') pinPress(e.key);
   else if(e.key==='Backspace') pinDel();
 });
-function logout(){
-  sessionStorage.removeItem('dtv');
-  sessionStorage.removeItem('dtv_user');
-  document.getElementById('main-screen').style.display='none';
-  document.getElementById('login-screen').style.display='flex';
-}
 // Client / contractor share links — check before login.
 // Wait for DOMContentLoaded so every script below has run first — otherwise
 // a refresh while logged in hits SCHED_COLS etc. before they're declared.
 document.addEventListener('DOMContentLoaded',()=>{
   if(!initClientView()&&!initContractorView()){
-    if(sessionStorage.getItem('dtv')==='1'&&sessionStorage.getItem('dtv_user')){
-      document.getElementById('login-screen').style.display='none';
-      document.getElementById('main-screen').style.display='flex';
-      init();
-    }
+    if(authToken()&&sessionStorage.getItem('dtv_user')) showPortal();
   }
 });
 
@@ -2262,11 +2285,14 @@ document.addEventListener('DOMContentLoaded',()=>{
 // ══════════════════════════════════════════════════════════════════════════
 function init(){
   populateStageFilter();
+  jobQueueLoad();
   loadJobs();
-  setInterval(loadJobs,120000);
+  const refresh=()=>{ if(!authToken()||document.hidden) return; loadJobs(); if(!schedResizeId) schedSync(); };
+  setInterval(refresh,120000);
+  document.addEventListener('visibilitychange',refresh); // up to date when you come back to it
   ppInitSections();
   // offline listeners
-  window.addEventListener('online',()=>{ isOnline=true; updateOfflineBanner(); retrySyncQueue(); });
+  window.addEventListener('online',()=>{ isOnline=true; updateOfflineBanner(); retrySyncQueue(); schedSync(); });
   window.addEventListener('offline',()=>{ isOnline=false; updateOfflineBanner(); });
   updateOfflineBanner();
 
@@ -2391,22 +2417,39 @@ function setSyncing(s,l){ document.getElementById('sync-dot').className='sync-do
 //  API + OFFLINE QUEUE
 // ══════════════════════════════════════════════════════════════════════════
 async function apiCall(body){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,token:authToken()})});
+  const d=await r.json();
+  if(d.auth) sessionExpired();
+  if(d.error) throw new Error(d.error); // a failed save must never look like a good one
+  return d;
+}
+// Customer and contractor pages: only ever send their own link code
+async function linkCall(body){
   const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});
   return r.json();
 }
 
+let jobBase={};      // each job as the server last had it (as far as this device knows)
+let jobSaveSeq=0, jobFlushing=null, _backupWarned=false;
+
 async function loadJobs(){
+  if(!authToken()) return;
   setSyncing('syncing','Loading…');
   try{
+    const seq=jobSaveSeq;
     const d=await apiCall({action:'getJobs'});
-    if(d.error){ setSyncing('error','Server: '+d.error); console.error('getJobs error:',d.error); return; }
-    jobs=(d.jobs||[]).map(parseJob);
+    if(!Array.isArray(d.jobs)) throw new Error('No job list received');
+    if(seq!==jobSaveSeq||jobFlushing){ setTimeout(loadJobs,1500); return; } // something saved meanwhile: this copy is old
+    jobBase={};
+    jobs=d.jobs.map(parseJob);
+    jobs.forEach(j=>{ jobBase[j.id]=jobPayload(j); });
+    applyJobQueue();
     const n=new Date(); setSyncing('synced',n.getHours()+':'+String(n.getMinutes()).padStart(2,'0'));
+    if(d.backupError&&!_backupWarned){ _backupWarned=true; console.warn('Backup:',d.backupError); showToast('⚠ The daily backup failed'); }
     renderAll();
     retrySyncQueue();
   } catch(e){ setSyncing('error','Load failed: '+e.message); console.error('loadJobs catch:',e); }
 }
-
 function parseJob(raw){
   // Normalise keys: strip whitespace so 'start date' === 'startdate'
   const j={};
@@ -2415,7 +2458,7 @@ function parseJob(raw){
     id:safeStr(j.id),ref:safeStr(j.ref),name:safeStr(j.name),client:safeStr(j.client),
     phone:safeStr(j.phone||''),email:safeStr(j.email),address:safeStr(j.address),value:safeStr(j.value),
     startDate:parseDate(j.startDate||j.startdate||''),startTime:safeStr(j.startTime||j.starttime||''),
-    prestartDate:parseDate(j.prestartDate||j.prestartdate||''),prestartTime:safeStr(j.prestartTime||j.presatrttime||''),
+    prestartDate:parseDate(j.prestartDate||j.prestartdate||''),prestartTime:safeStr(j.prestartTime||j.prestarttime||''),
     durationNum:safeStr(j.durationNum||j.durationnum||''),durationUnit:safeStr(j.durationUnit||j.durationunit||'')||'days',
     notes:safeStr(j.notes),stage:parseInt(safeStr(j.stage))||0,
     declined:safeBool(j.declined),
@@ -2435,43 +2478,103 @@ function parseJob(raw){
   };
 }
 
-// IMPORTANT: Every field sent in the payload below MUST have a matching column
-// in the Google Sheet AND be listed in JOB_COLS in Code.gs.
-// The Code.gs ensureJobColumns() function adds missing columns automatically,
-// but you MUST redeploy the Apps Script after adding new fields here.
+// Every field here must also be in JOB_COLS in Code.gs (then redeploy the script).
+const JOB_LISTS={activityLog:'ts',siteLog:'ts',extras:'id',clientNotes:'id'};
+function jobPayload(j){
+  const o={};
+  ['ref','name','client','phone','email','address','value','startDate','startTime','prestartDate','prestartTime',
+   'durationNum','durationUnit','notes','stage','created','updated','keyCode','contractorNotes','bomFilename','bomDropboxUrl']
+    .forEach(k=>{ o[k]=safeStr(j[k]); });
+  ['declined','gcalAdded','depositReceived'].forEach(k=>{ o[k]=String(safeBool(j[k])); });
+  ['activityLog','siteLog','promptHistory','extras','clientNotes'].forEach(k=>{ o[k]=JSON.stringify(j[k]||[]); });
+  ['bom','paymentLinks'].forEach(k=>{ o[k]=j[k]?JSON.stringify(j[k]):''; });
+  return o;
+}
+
+// Same rule as mergeList in Code.gs: apply this device's changes to the latest list
+function mergeList(now,from,to,key){
+  const id=x=>String(x[key]), text=JSON.stringify, before={}, after={};
+  from.forEach(x=>{ before[id(x)]=text(x); }); to.forEach(x=>{ after[id(x)]=x; });
+  const out=now.filter(x=>!(id(x) in before)||(id(x) in after)).map(x=>{ const a=after[id(x)]; return a&&text(a)!==before[id(x)]?a:x; });
+  const have=new Set(out.map(id));
+  to.forEach(x=>{ if(!have.has(id(x))&&!(id(x) in before)) out.push(x); });
+  return out;
+}
+
+// ── Save queue ── Each item holds only the fields changed. It is kept on the
+// device until the server confirms it, so closing the page loses nothing.
+function jobQueueLoad(){ try{ syncQueue=JSON.parse(localStorage.getItem('dtv_job_queue_v1')||'[]')||[]; }catch(e){ syncQueue=[]; } updateQueueBar(); }
+function jobQueueSave(){ try{ localStorage.setItem('dtv_job_queue_v1',JSON.stringify(syncQueue)); }catch(e){} updateQueueBar(); }
+
+function applyJobQueue(){
+  syncQueue.forEach(q=>{
+    const i=jobs.findIndex(x=>x.id===q.id);
+    if(i<0&&!q.isNew) return;
+    const o=i<0?{}:jobPayload(jobs[i]);
+    Object.keys(q.fields).forEach(k=>{
+      o[k]=JOB_LISTS[k]?JSON.stringify(mergeList(JSON.parse(o[k]||'[]'),JSON.parse(q.base[k]||'[]'),JSON.parse(q.fields[k]||'[]'),JOB_LISTS[k])):q.fields[k];
+    });
+    const job=parseJob({...o,id:q.id});
+    if(i<0) jobs.push(job); else jobs[i]=job;
+    jobBase[q.id]=jobPayload(job); // already queued, so not a new change
+  });
+}
+
 async function pushJob(job){
-  const payload={action:'saveJob',job:{...job,activityLog:JSON.stringify(job.activityLog||[]),siteLog:JSON.stringify(job.siteLog||[]),promptHistory:JSON.stringify(job.promptHistory||[]),bom:job.bom?JSON.stringify(job.bom):'',bomFilename:job.bomFilename||'',bomDropboxUrl:job.bomDropboxUrl||'',extras:JSON.stringify(job.extras||[]),paymentLinks:job.paymentLinks?JSON.stringify(job.paymentLinks):'',clientNotes:JSON.stringify(job.clientNotes||[])}};
-  if(!isOnline){
-    // queue for later
-    syncQueue=syncQueue.filter(q=>q.job.id!==job.id);
-    syncQueue.push(payload);
-    updateQueueBar();
-    showToast('Saved locally — will sync when online');
-    return;
-  }
+  const now=jobPayload(job), base=jobBase[job.id], fields={}, was={};
+  Object.keys(now).forEach(k=>{ if(!base||base[k]!==now[k]){ fields[k]=now[k]; if(JOB_LISTS[k]) was[k]=base?base[k]:'[]'; } });
+  jobBase[job.id]=now;
+  jobSaveSeq++;
+  const q=syncQueue.find(x=>x.id===job.id&&!x.sending);
+  if(q){ q.base={...was,...q.base}; Object.assign(q.fields,fields); }
+  else syncQueue.push({id:job.id,fields,base:was,isNew:!base});
+  jobQueueSave();
+  if(!isOnline){ showToast('Saved on this device — will send when online'); return; }
   setSyncing('syncing','Saving…');
-  try{
-    await apiCall(payload);
-    const n=new Date(); setSyncing('synced','Saved '+n.getHours()+':'+String(n.getMinutes()).padStart(2,'0'));
-    showToast('Saved');
-  } catch(e){ setSyncing('error','Save failed'); syncQueue.push(payload); updateQueueBar(); showToast('Save failed — queued for retry'); }
+  await flushJobs();
+  if(syncQueue.some(x=>x.id===job.id)) showToast('Not sent yet — kept on this device and will retry');
+  else showToast('Saved');
+}
+
+function flushJobs(){
+  if(jobFlushing) return jobFlushing.then(()=>syncQueue.length?flushJobs():null);
+  const run=async()=>{
+    const failed=new Set();
+    let q;
+    while((q=syncQueue.find(x=>!failed.has(x.id)))){
+      q.sending=true;
+      try{
+        const d=await apiCall({action:'patchJob',id:q.id,fields:q.fields,base:q.base,isNew:q.isNew});
+        syncQueue=syncQueue.filter(x=>x!==q);
+        if(d.missing){ jobs=jobs.filter(j=>j.id!==q.id); renderAll(); showToast('That job was deleted on another device'); }
+      }catch(e){ console.warn('Job save failed',e); failed.add(q.id); }
+      q.sending=false;
+      jobSaveSeq++;
+      jobQueueSave();
+    }
+    if(failed.size) setSyncing('error','Save failed — will retry');
+    else { const n=new Date(); setSyncing('synced','Saved '+n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')); }
+  };
+  jobFlushing=run().finally(()=>{ jobFlushing=null; });
+  return jobFlushing;
 }
 
 async function retrySyncQueue(){
-  if(!isOnline||syncQueue.length===0) return;
-  const toSync=[...syncQueue]; syncQueue=[];
-  updateQueueBar();
-  for(const payload of toSync){
-    try{ await apiCall(payload); } catch(e){ syncQueue.push(payload); }
-  }
-  updateQueueBar();
-  if(syncQueue.length===0) showToast('All changes synced');
+  if(!isOnline||!syncQueue.length||!authToken()) return;
+  await flushJobs();
+  if(!syncQueue.length) showToast('All changes synced');
 }
 
 async function deleteJobApi(id){
   setSyncing('syncing','Deleting…');
-  try{ await apiCall({action:'deleteJob',id}); setSyncing('synced','Synced'); showToast('Job deleted'); }
-  catch(e){ setSyncing('error','Error'); showToast('Delete failed'); }
+  jobSaveSeq++;
+  try{
+    await apiCall({action:'deleteJob',id});
+    syncQueue=syncQueue.filter(q=>q.id!==id); jobQueueSave();
+    setSyncing('synced','Synced'); showToast('Job deleted');
+  }
+  catch(e){ setSyncing('error','Error'); showToast('Could not delete — the job will come back when the page updates'); }
+  jobSaveSeq++;
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -2562,7 +2665,7 @@ function renderDashboard(){
         const cn=Array.isArray(j.clientNotes)?j.clientNotes:[];
         const unreadCn=cn.filter(n=>!n.read).length;
         const lastNote=slog.length?slog[slog.length-1]:null;
-        const meta=slog.length?(slog.length+' note'+(slog.length!==1?'s':''))+(lastNote?' · '+lastNote.text.slice(0,30)+(lastNote.text.length>30?'…':''):''):'No notes yet';
+        const meta=slog.length?(slog.length+' note'+(slog.length!==1?'s':''))+(lastNote?' · '+esc(lastNote.text.slice(0,30))+(lastNote.text.length>30?'…':''):''):'No notes yet';
         return `<div class="dex-item">
           <div class="dex-info" onclick="openJob('${j.id}')">
             <div class="dex-name">${esc(j.name||'Untitled')} — ${esc(j.client||'—')}${unreadCn?`<span class="cn-badge" style="margin-left:6px">${unreadCn}</span>`:''}</div>
@@ -2683,7 +2786,7 @@ function renderJobCard(j){
       </div>`:''}
       <div class="job-card-top">
         <div class="job-card-meta">
-          <div class="job-ref">${j.ref}</div>
+          <div class="job-ref">${esc(j.ref)}</div>
           <div class="job-name">${esc(j.name||'Untitled job')}</div>
           <div class="job-client">${esc(j.client||'—')}</div>
         </div>
@@ -2752,6 +2855,21 @@ function renderPipeline(){
 // ══════════════════════════════════════════════════════════════════════════
 function openNew(){ openJob(null); }
 
+let _openJob=null; // the job as it was when its form was opened
+function normPaid(pl,from){
+  ['paid','extraPaid'].forEach(k=>{ pl[k]=[0,1,2,3,4].map(i=>!!(Array.isArray(from[k])&&from[k][i])); });
+}
+function readPaymentForm(mode){
+  const val=id=>[0,1,2,3,4].map(i=>{ const el=document.getElementById(id+i); return el?el.value:null; });
+  const tick=id=>[0,1,2,3,4].map(i=>{ const el=document.getElementById(id+i); return el?el.checked:null; });
+  // boxes not on screen (the 10/90 layout shows two of five) keep what they had
+  const keep=(got,old,blank)=>got.map((v,i)=>v===null?((old||[])[i]||blank):v);
+  const o=_paymentLinks;
+  return {mode,links:keep(val('pmt-link-'),o.links,''),invoiceDates:keep(val('pmt-date-'),o.invoiceDates,''),
+    extraLinks:keep(val('pmt-exlink-'),o.extraLinks,''),extraDates:keep(val('pmt-exdate-'),o.extraDates,''),
+    paid:keep(tick('pmt-paid-'),o.paid,false),extraPaid:keep(tick('pmt-expaid-'),o.extraPaid,false)};
+}
+
 function openJob(id){
   closePopover();
   const j=id?jobs.find(x=>x.id===id):null;
@@ -2783,6 +2901,8 @@ function openJob(id){
   // existed had a single generic "Agreed extras" link — carry it into the
   // Deposit slot so it isn't lost.
   if(!Array.isArray(_pl.extraLinks) && _pl.extrasLink) _paymentLinks.extraLinks[0]=_pl.extrasLink;
+  normPaid(_paymentLinks,_pl);
+  _openJob={id:d.id,job:{...d},pay:JSON.stringify(_paymentLinks)};
   currentStage=d.stage;
   const log=Array.isArray(d.activityLog)?d.activityLog:[];
   _currentJobLog=log;
@@ -2925,7 +3045,7 @@ function openJob(id){
       ${!isNew?`<button class="gcal-export" onclick="copyClientLink('${d.id}')" title="Copy live client portal link to clipboard" style="margin-left:4px">
         <svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
         Client link
-      </button>`:''}
+      </button><button class="gcal-export" onclick="resetClientLink('${d.id}')" title="Turn off the current client link and make a new one" style="margin-left:4px">New link</button>`:''}
     </div>
     <div class="modal-ft-right">
       <button class="btn-cancel" onclick="closeModal()">Cancel</button>
@@ -3085,6 +3205,7 @@ function buildPaymentLinksSection(job){
       <div class="pmt-date-row">
         <span class="pmt-date-lbl">Forecast invoice:</span>
         <input class="pmt-date${dt?' has-date':''}" id="pmt-date-${i}" type="date" value="${esc(dt)}" oninput="this.classList.toggle('has-date',!!this.value.trim())"/>
+        <label class="pmt-paid"><input type="checkbox" id="pmt-paid-${i}"${pl.paid&&pl.paid[i]?' checked':''}> Paid</label>
       </div>
       <div class="pmt-exinv-row">
         <span class="pmt-exinv-lbl">↳ Extra invoice <span style="color:var(--hint)">(optional, inc VAT)</span></span>
@@ -3093,6 +3214,7 @@ function buildPaymentLinksSection(job){
         <div class="pmt-date-row" style="margin-left:0">
           <span class="pmt-date-lbl">Sent:</span>
           <input class="pmt-date${exDt?' has-date':''}" id="pmt-exdate-${i}" type="date" value="${esc(exDt)}" oninput="this.classList.toggle('has-date',!!this.value.trim())"/>
+          <label class="pmt-paid"><input type="checkbox" id="pmt-expaid-${i}"${pl.extraPaid&&pl.extraPaid[i]?' checked':''}> Paid</label>
         </div>
       </div>
     </div>`;
@@ -3104,11 +3226,7 @@ function buildPaymentLinksSection(job){
 }
 
 function setPaymentMode(mode){
-  const links=[0,1,2,3,4].map(i=>(document.getElementById('pmt-link-'+i)||{}).value||'');
-  const invoiceDates=[0,1,2,3,4].map(i=>(document.getElementById('pmt-date-'+i)||{}).value||'');
-  const extraLinks=[0,1,2,3,4].map(i=>(document.getElementById('pmt-exlink-'+i)||{}).value||'');
-  const extraDates=[0,1,2,3,4].map(i=>(document.getElementById('pmt-exdate-'+i)||{}).value||'');
-  _paymentLinks={mode,links,invoiceDates,extraLinks,extraDates};
+  _paymentLinks=readPaymentForm(mode);
   const wrap=document.getElementById('pmt-links-wrap');
   const jobVal=(document.getElementById('f-value')||{}).value||'0';
   if(wrap) wrap.innerHTML=buildPaymentLinksSection({value:jobVal});
@@ -3146,44 +3264,35 @@ async function saveJob(id,isNew){
   if(saving) return; saving=true;
   const btn=document.getElementById('save-btn'); btn.disabled=true; btn.textContent='Saving…';
   const existing=jobs.find(x=>x.id===id)||{};
-  const existingLog=Array.isArray(existing.activityLog)?existing.activityLog:[];
-  let newLog=[...existingLog];
-  if(currentStage!==existing.stage||isNew==='true') newLog.push({stage:currentStage,stageName:STAGES[currentStage],ts:Date.now()});
+  const opened=(isNew!=='true'&&_openJob&&_openJob.id===id)?_openJob:null;
+  // A box you didn't touch keeps the latest value, which may be newer than the form
+  const field=(k,elId)=>{
+    const v=(document.getElementById(elId)||{}).value||'';
+    return opened&&v===safeStr(opened.job[k])?safeStr(existing[k]):v;
+  };
+  const stage=opened&&currentStage===opened.job.stage?existing.stage:currentStage;
+  const newLog=[...(Array.isArray(existing.activityLog)?existing.activityLog:[])];
+  if(stage!==existing.stage||isNew==='true') newLog.push({stage,stageName:STAGES[stage],ts:Date.now()});
+  const pay=readPaymentForm(_paymentLinks.mode);
   const job={
+    startDate:'',startTime:'',prestartDate:'',prestartTime:'',durationNum:'',durationUnit:'days',
+    gcalAdded:false,depositReceived:false,declined:false,siteLog:[],extras:[],clientNotes:[],
+    bom:null,bomFilename:'',bomDropboxUrl:'',promptHistory:[],
+    ...existing, // everything the form doesn't show is carried over
     id,
-    ref:document.getElementById('f-ref').value,
-    name:document.getElementById('f-name').value,
-    client:document.getElementById('f-client').value,
-    phone:(document.getElementById('f-phone')||{}).value||'',
-    email:document.getElementById('f-email').value,
-    address:document.getElementById('f-addr').value,
-    value:document.getElementById('f-value').value,
-    startDate:existing.startDate||'',
-    startTime:existing.startTime||'',
-    prestartDate:existing.prestartDate||'',
-    prestartTime:existing.prestartTime||'',
-    durationNum:existing.durationNum||'',
-    durationUnit:existing.durationUnit||'days',
-    notes:document.getElementById('f-notes').value,
-    stage:currentStage,
+    ref:field('ref','f-ref'),
+    name:field('name','f-name'),
+    client:field('client','f-client'),
+    phone:field('phone','f-phone'),
+    email:field('email','f-email'),
+    address:field('address','f-addr'),
+    value:field('value','f-value'),
+    notes:field('notes','f-notes'),
+    keyCode:field('keyCode','f-keycode'),
+    contractorNotes:field('contractorNotes','f-contractor-notes'),
+    stage,
     activityLog:newLog,
-    gcalAdded:existing.gcalAdded||false,
-    depositReceived:existing.depositReceived||false,
-    siteLog:Array.isArray(existing.siteLog)?existing.siteLog:[],
-    extras:Array.isArray(existing.extras)?existing.extras:[],
-    clientNotes:Array.isArray(existing.clientNotes)?existing.clientNotes:[],
-    paymentLinks:{
-      mode:_paymentLinks.mode,
-      links:[0,1,2,3,4].map(i=>(document.getElementById('pmt-link-'+i)||{}).value||''),
-      invoiceDates:[0,1,2,3,4].map(i=>(document.getElementById('pmt-date-'+i)||{}).value||''),
-      extraLinks:[0,1,2,3,4].map(i=>(document.getElementById('pmt-exlink-'+i)||{}).value||''),
-      extraDates:[0,1,2,3,4].map(i=>(document.getElementById('pmt-exdate-'+i)||{}).value||'')
-    },
-    keyCode:(document.getElementById('f-keycode')||{}).value||'',
-    contractorNotes:(document.getElementById('f-contractor-notes')||{}).value||'',
-    bom:existing.bom||null,
-    bomFilename:existing.bomFilename||'',
-    promptHistory:Array.isArray(existing.promptHistory)?existing.promptHistory:[],
+    paymentLinks:opened&&JSON.stringify(pay)===opened.pay?(existing.paymentLinks||null):pay,
     created:isNew==='true'?String(Date.now()):(safeStr(existing.created)||String(Date.now())),
     updated:String(Date.now())
   };
@@ -3216,7 +3325,7 @@ async function duplicateJob(id){
     name:(orig.name?orig.name+' (copy)':'Copy'),
     stage:0,gcalAdded:false,depositReceived:false,declined:false,
     activityLog:[{stage:0,stageName:STAGES[0],ts:Date.now()}],
-    siteLog:[],extras:[],promptHistory:[],
+    siteLog:[],extras:[],promptHistory:[],clientNotes:[],paymentLinks:null,
     created:String(Date.now()),updated:String(Date.now())
   };
   jobs.push(dup); closeModal(); renderAll();
@@ -3291,7 +3400,7 @@ function buildExtrasList(jobId, extras){
   if(!extras||!extras.length) return '<div class="extras-empty">No extras yet — use the form below to add one.</div>';
   const rows=extras.slice().reverse().map(e=>`
     <div class="extra-row" id="extra-${e.id}" style="align-items:flex-start;flex-wrap:wrap">
-      <span class="extra-desc">${esc(e.desc)}${e.ts?`<div class="extra-meta">Added ${fmtExtraTs(e.ts)}</div>`:''}${e.customerApprovedAt?`<div class="extra-approved-tag">✓ Customer approved ${fmtExtraTs(e.customerApprovedAt)}</div>`:''}</span>
+      <span class="extra-desc">${esc(e.desc)}${e.ts?`<div class="extra-meta">Added ${fmtExtraTs(e.ts)}</div>`:''}${e.customerApprovedAt?`<div class="extra-approved-tag">✓ Customer approved ${fmtExtraTs(e.customerApprovedAt)}${e.approvedValue?' at '+fmtMoney(e.approvedValue):''}</div>${extraPriceMoved(e)?'<div class="extra-meta" style="color:var(--amber)">Price changed since — they\'ll be asked to approve again</div>':''}`:''}</span>
       <span class="extra-val${e.value?'':' extra-val-empty'}" id="extra-val-${e.id}" onclick="editExtraValue('${jobId}','${e.id}')" title="Click to ${e.value?'edit':'add'} cost">${e.value?'£'+parseFloat(e.value).toLocaleString('en-GB',{minimumFractionDigits:0,maximumFractionDigits:2}):'+ Add cost'}</span>
       <button class="extra-status s-${e.status||'pending'}" onclick="cycleExtraStatus('${jobId}','${e.id}')">${EXTRA_STATUS_LABELS[e.status||'pending']}</button>
       <button class="extra-del" onclick="deleteExtra('${jobId}','${e.id}')" title="Remove">&#215;</button>
@@ -3660,15 +3769,15 @@ function schedIsDesktop(){ return window.matchMedia('(hover:hover) and (pointer:
 const SCHED_COLS = [
   {id:'tom',       label:'Tom',             short:'T', bg:'#EFF6FF', border:'#93C5FD', text:'#1D4ED8', avatar:'#1D4ED8', phone:''},
   {id:'fraser',    label:'Fraser',          short:'F', bg:'#F5F3FF', border:'#C4B5FD', text:'#6D28D9', avatar:'#6D28D9', phone:''},
-  {id:'barnetts',  label:'Plumbing',        short:'PL',bg:'#FFFBEB', border:'#FDE68A', text:'#92400E', avatar:'#B45309', phone:'07816084847'},
-  {id:'sec',       label:'Electrician',     short:'EL',bg:'#ECFDF5', border:'#6EE7B7', text:'#065F46', avatar:'#065F46', phone:'07985619470'},
-  {id:'kbc',       label:'Bricklayer',      short:'BL',bg:'#EFF6FF', border:'#BFDBFE', text:'#1E40AF', avatar:'#1E40AF', phone:'07548787885'},
-  {id:'roofer',    label:'Roofer',          short:'R', bg:'#F5F3FF', border:'#DDD6FE', text:'#5B21B6', avatar:'#5B21B6', phone:'07930529905'},
-  {id:'painter',   label:'Painter',         short:'P', bg:'#FDF2F8', border:'#F9A8D4', text:'#9D174D', avatar:'#9D174D', phone:'07849508188'},
-  {id:'flooring',  label:'Flooring',        short:'FL',bg:'#F0FDFA', border:'#99F6E4', text:'#0F766E', avatar:'#0F766E', phone:'07803436643'},
-  {id:'flowscreed',label:'Flowscreed',      short:'FS',bg:'#FFF7ED', border:'#FED7AA', text:'#9A3412', avatar:'#C2410C', phone:'07974185799'},
-  {id:'plasterer', label:'Plasterer',       short:'PL',bg:'#F0F9FF', border:'#BAE6FD', text:'#0369A1', avatar:'#0284C7', phone:'07860817415'},
-  {id:'tonino',    label:'Tiling',          short:'TL',bg:'#FDF4FF', border:'#E9D5FF', text:'#7E22CE', avatar:'#9333EA', phone:'07803528957'},
+  {id:'barnetts',  label:'Plumbing',        short:'PL',bg:'#FFFBEB', border:'#FDE68A', text:'#92400E', avatar:'#B45309', phone:''},
+  {id:'sec',       label:'Electrician',     short:'EL',bg:'#ECFDF5', border:'#6EE7B7', text:'#065F46', avatar:'#065F46', phone:''},
+  {id:'kbc',       label:'Bricklayer',      short:'BL',bg:'#EFF6FF', border:'#BFDBFE', text:'#1E40AF', avatar:'#1E40AF', phone:''},
+  {id:'roofer',    label:'Roofer',          short:'R', bg:'#F5F3FF', border:'#DDD6FE', text:'#5B21B6', avatar:'#5B21B6', phone:''},
+  {id:'painter',   label:'Painter',         short:'P', bg:'#FDF2F8', border:'#F9A8D4', text:'#9D174D', avatar:'#9D174D', phone:''},
+  {id:'flooring',  label:'Flooring',        short:'FL',bg:'#F0FDFA', border:'#99F6E4', text:'#0F766E', avatar:'#0F766E', phone:''},
+  {id:'flowscreed',label:'Flowscreed',      short:'FS',bg:'#FFF7ED', border:'#FED7AA', text:'#9A3412', avatar:'#C2410C', phone:''},
+  {id:'plasterer', label:'Plasterer',       short:'PL',bg:'#F0F9FF', border:'#BAE6FD', text:'#0369A1', avatar:'#0284C7', phone:''},
+  {id:'tonino',    label:'Tiling',          short:'TL',bg:'#FDF4FF', border:'#E9D5FF', text:'#7E22CE', avatar:'#9333EA', phone:''},
   {id:'scaffold',   label:'Scaffolding',       short:'SC',bg:'#FFF7ED', border:'#FDBA74', text:'#9A3412', avatar:'#EA580C', phone:''},
   {id:'steel',      label:'Steels',          short:'SF',bg:'#F1F5F9', border:'#94A3B8', text:'#1E293B', avatar:'#475569', phone:''},
   {id:'groundworker', label:'Groundwork',     short:'GW',bg:'#FAFAF9', border:'#D6D3D1', text:'#44403C', avatar:'#78716C', phone:''},
@@ -3721,7 +3830,6 @@ const COLORDER_COL='colorder';
 const COL_FIXED=['tom','fraser','notes'];
 let colOrder={order:[],updatedAt:0};
 let colPress=null;        // set from press until release
-let schedSaveSeq=0, schedSaving=null, schedUnsynced=false;
 
 function colIsMovable(id){ return !COL_FIXED.includes(id); }
 const COL_DEFAULT_IDS=SCHED_COLS.map(c=>c.id);
@@ -3761,9 +3869,8 @@ function colOrderFromEntries(){
     colOrder=shared; colOrderSaveLocal(); colOrderApply(); return false;
   }
   if(!colOrder.updatedAt) return false;
-  const hadBookings=schedEntries.length>0;
   colOrderPutInEntries();
-  return hadBookings; // an empty reply may be a server hiccup: never save over it
+  return true;
 }
 
 function colOrderSet(order,msg){
@@ -3771,27 +3878,9 @@ function colOrderSet(order,msg){
   colOrderSaveLocal(); colOrderApply(); colOrderPutInEntries(); schedSaveLocal();
   schedRenderToggles(); schedRenderDropdown(); schedRender();
   showToast(msg);
-  colOrderPush();
+  schedSaveToAPI();
 }
 function colOrderReset(){ colOrderSet([],'Columns back to standard order'); }
-
-// Saving sends the whole schedule, so fetch the latest first: moving a column on
-// a page left open for days must not put old bookings back over newer ones.
-async function colOrderPush(){
-  if(!isOnline) return; // kept on this device, sent next time the portal loads
-  try{ await schedSaving; }catch(e){}
-  if(schedUnsynced){ schedSaveToAPI(); return; } // bookings here haven't been sent yet
-  const seq=schedSaveSeq;
-  try{
-    const d=await apiCall({action:'getSchedule'});
-    if(seq!==schedSaveSeq) return; // something else saved meanwhile and took the order with it
-    if(!d||!Array.isArray(d.entries)||!d.entries.length) return;
-    schedEntries=d.entries;
-    colOrderPutInEntries();
-    schedRender();
-    await schedSaveToAPI();
-  }catch(e){ console.warn('Column order not synced yet',e); }
-}
 
 // Move a column next to another. Hidden columns keep their place in the list.
 function colMove(id,targetId,after){
@@ -3989,20 +4078,31 @@ function contractorsLoadLocal(){
 async function contractorsLoadFromAPI(){
   try{
     const d=await apiCall({action:'getContractors'});
-    if(d&&Array.isArray(d.contractors)){
-      customContractors=d.contractors;
-      contractorsSyncCols();
-      contractorsSaveLocal();
-      schedRenderToggles();
-      schedRenderDropdown();
-      schedRender();
-    }
+    if(!Array.isArray(d.contractors)) return;
+    customContractors=d.contractors;
+    // First time only: names and numbers typed on this device win over the starting list
+    const join=(mine,theirs)=>d.stored?{...mine,...theirs}:{...theirs,...mine};
+    const labels=join(builtinLabelOverrides,d.labels||{}), phones=join(builtinPhoneOverrides,d.phones||{});
+    const send=!d.stored||JSON.stringify(Object.keys(labels).sort())!==JSON.stringify(Object.keys(d.labels||{}).sort())
+      ||JSON.stringify(Object.keys(phones).sort())!==JSON.stringify(Object.keys(d.phones||{}).sort());
+    builtinLabelOverrides=labels; builtinPhoneOverrides=phones;
+    contractorsSyncCols();
+    contractorsApplyBuiltin();
+    contractorsSaveLocal();
+    schedRenderToggles();
+    schedRenderDropdown();
+    schedRender();
+    if(send) contractorsSaveToAPI();
   }catch(e){ console.warn('Contractors load failed, using local',e); }
+}
+function contractorsApplyBuiltin(){
+  Object.entries(builtinLabelOverrides).forEach(([id,label])=>{ const c=SCHED_COLS.find(x=>x.id===id); if(c&&label) c.label=label; });
+  Object.entries(builtinPhoneOverrides).forEach(([id,phone])=>{ const c=SCHED_COLS.find(x=>x.id===id); if(c) c.phone=phone; });
 }
 async function contractorsSaveToAPI(){
   contractorsSaveLocal();
-  try{ await apiCall({action:'saveContractors',contractors:customContractors}); }
-  catch(e){ console.warn('Contractors save failed',e); showToast('Saved locally — will sync when online'); }
+  try{ await apiCall({action:'saveContractors',contractors:customContractors,labels:builtinLabelOverrides,phones:builtinPhoneOverrides}); }
+  catch(e){ console.warn('Contractors save failed',e); showToast('Couldn\'t save that contractor change — check your signal and try again'); }
 }
 
 // Re-render the column toggle bar from current SCHED_COLS + customContractors
@@ -4124,7 +4224,7 @@ function mcmSaveBuiltinName(id, val){
   if(col && col.label !== val){
     col.label = val; builtinLabelOverrides[id] = val;
     schedRenderToggles(); schedRenderDropdown(); schedRender();
-    contractorsSaveLocal(); contractorsSaveToAPI(); showToast('Name updated');
+    contractorsSaveToAPI(); showToast('Name updated');
   }
 }
 
@@ -4133,7 +4233,7 @@ function mcmSaveBuiltinPhone(id, val){
   const col = SCHED_COLS.find(c=>c.id===id);
   if(col && col.phone !== val){
     col.phone = val; builtinPhoneOverrides[id] = val;
-    contractorsSaveLocal(); showToast('Phone updated');
+    contractorsSaveToAPI(); showToast('Phone updated');
   }
 }
 
@@ -4195,48 +4295,65 @@ function mcmAddNew(){
 }
 
 
-function schedLoadLocal(){
-  // Fallback: load from localStorage while API fetch is in progress
-  try{ const r=localStorage.getItem('dtv_sched_v2'); if(r) schedEntries=JSON.parse(r); }catch(e){ schedEntries=[]; }
+// ─── SCHEDULE SYNC ────────────────────────────────────────────────────────
+//  schedBase is the schedule as the server last had it. Only the difference is
+//  ever sent, and it stays on the device until the server confirms it. So two
+//  people can't overwrite each other, and offline changes go when back online.
+let schedBase={};         // id → JSON
+let schedSyncing=null, schedAgain=false;
+
+function schedSnap(list){ const o={}; list.forEach(e=>{ if(!e.isPlaceholder) o[e.id]=JSON.stringify(e); }); return o; }
+function schedDiff(now,base){
+  return {upserts:Object.keys(now).filter(id=>now[id]!==base[id]).map(id=>JSON.parse(now[id])),deletes:Object.keys(base).filter(id=>!(id in now))};
 }
-function schedSaveLocal(){
-  // Always mirror to localStorage as offline backup
-  try{ localStorage.setItem('dtv_sched_v2',JSON.stringify(schedEntries)); }catch(e){}
+function schedApply(list,d){
+  const change=new Map(d.upserts.map(e=>[e.id,e])), gone=new Set(d.deletes);
+  const out=list.filter(e=>!gone.has(e.id)).map(e=>{ const c=change.get(e.id); if(!c) return e; change.delete(e.id); return c; });
+  return [...out,...change.values()];
 }
 
-async function schedLoadFromAPI(){
+function schedLoadLocal(){
+  try{ const r=localStorage.getItem('dtv_sched_v2'); if(r) schedEntries=JSON.parse(r); }catch(e){ schedEntries=[]; }
+  schedBase=schedSnap(schedEntries);
+  try{ const b=localStorage.getItem('dtv_sched_base_v1'); if(b) schedBase=JSON.parse(b); }catch(e){}
+}
+function schedSaveLocal(){
   try{
-    const d=await apiCall({action:'getSchedule'});
-    if(d&&Array.isArray(d.entries)){
-      schedEntries=d.entries;
-      const orderToSend=colOrderFromEntries(); // take the shared column order, or keep a newer one from this device
-      schedSaveLocal(); // update local backup
+    localStorage.setItem('dtv_sched_v2',JSON.stringify(schedEntries));
+    localStorage.setItem('dtv_sched_base_v1',JSON.stringify(schedBase));
+  }catch(e){}
+}
+
+// Sends this device's changes and brings in everyone else's
+function schedSync(){
+  if(!authToken()||!isOnline) return Promise.resolve(false);
+  if(schedSyncing){ schedAgain=true; return schedSyncing; }
+  schedSyncing=(async()=>{
+    for(let i=0;i<5;i++){
+      schedAgain=false;
+      const sent=schedSnap(schedEntries), d=schedDiff(sent,schedBase);
+      const r=await apiCall(d.upserts.length||d.deletes.length?{action:'syncSchedule',...d}:{action:'getSchedule'});
+      if(!Array.isArray(r.entries)) throw new Error('No schedule received');
+      const server=r.entries.filter(e=>!e.isPlaceholder);
+      const since=schedDiff(schedSnap(schedEntries),sent); // changed here while waiting
+      const placeholders=schedEntries.filter(e=>e.isPlaceholder);
+      schedBase=schedSnap(server);
+      schedEntries=[...schedApply(server,since),...placeholders];
+      const moreOrder=colOrderFromEntries();
+      schedSaveLocal();
       schedRenderToggles(); schedRenderDropdown();
       schedRender();
-      if(orderToSend) schedSaveToAPI();
+      if(!schedAgain&&!moreOrder&&!since.upserts.length&&!since.deletes.length) break;
     }
-  }catch(e){
-    console.warn('Schedule API load failed, using local cache',e);
-  }
+    return true;
+  })().catch(e=>{ console.warn('Schedule not synced yet',e); return false; }).finally(()=>{ schedSyncing=null; });
+  return schedSyncing;
 }
 
 async function schedSaveToAPI(){
-  schedSaveSeq++;
-  schedSaveLocal(); // always save locally first
-  if(!isOnline){
-    schedUnsynced=true;
-    showToast('Saved locally — will sync when back online');
-    return;
-  }
-  try{
-    schedSaving=apiCall({action:'saveSchedule',entries:schedEntries});
-    await schedSaving;
-    schedUnsynced=false;
-  }catch(e){
-    schedUnsynced=true;
-    console.warn('Schedule save to API failed',e);
-    showToast('Schedule save failed — stored locally');
-  }
+  schedSaveLocal(); // always kept on the device first
+  if(!isOnline){ showToast('Saved on this device — will send when online'); return; }
+  if(!await schedSync()) showToast('Not sent yet — kept on this device and will retry');
 }
 
 function schedGetMonday(d){
@@ -5923,33 +6040,36 @@ async function generateClientLink(){
   await copyClientLink(j.id);
 }
 
-async function copyClientLink(jobId){
-  const longUrl=location.origin+location.pathname+'?client-live='+encodeURIComponent(jobId);
-  showToast('Copying link…');
-  let url=longUrl;
-  try{
-    const result=await apiCall({action:'shortUrl',url:longUrl});
-    if(result&&result.short&&result.short!==longUrl) url=result.short;
-  }catch(e){}
-  const label='Client link copied!';
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(()=>showToast(label))
-      .catch(()=>{ prompt('Copy this link:',url); });
-  } else {
-    prompt('Copy this link:',url);
-  }
+// Links carry a long random code, not the job's id. It sits after the # so it
+// isn't sent to the web host when the page is opened.
+async function getShareLink(type,key,fresh){
+  const d=await apiCall({action:fresh?'resetLink':'getLink',type,key});
+  return location.origin+location.pathname+(type==='client'?'#c=':'#t=')+d.code;
 }
+async function copyShareLink(type,key,fresh,done){
+  if(fresh&&!confirm('Make a new link?\n\nThe old link will stop working straight away, so you\'ll need to send the new one.')) return;
+  showToast('Getting link…');
+  let url;
+  try{ url=await getShareLink(type,key,fresh); }
+  catch(e){ showToast('Couldn\'t get the link — '+e.message); return; }
+  try{ await navigator.clipboard.writeText(url); showToast(done); }
+  catch(e){ prompt('Copy this link:',url); }
+}
+function copyClientLink(jobId){ return copyShareLink('client',jobId,false,'Client link copied!'); }
+function resetClientLink(jobId){ return copyShareLink('client',jobId,true,'New client link copied!'); }
 
 // ══════════════════════════════════════════════════════════════════════════
 //  CLIENT PORTAL: submit note back to Dovetail
 // ══════════════════════════════════════════════════════════════════════════
-async function cvSubmitNote(jobId){
+let _cvCode='';
+async function cvSubmitNote(){
   const ta=document.getElementById('cv-note-ta');
   const text=(ta?.value||'').trim(); if(!text) return;
   const btn=document.querySelector('.cv-notes-btn'); if(btn) btn.disabled=true;
   const ts=Date.now();
   try{
-    await fetch(API,{method:'POST',body:JSON.stringify({action:'addClientNote',jobId,note:{text,ts}})}).then(r=>r.json());
+    const res=await linkCall({action:'clientNote',link:_cvCode,text});
+    if(!res.success) throw new Error(res.error||'');
     ta.value='';
     // Append message to the visible history immediately
     const histEl=document.getElementById('cv-msg-history');
@@ -5966,27 +6086,28 @@ async function cvSubmitNote(jobId){
     }
     const sentEl=document.getElementById('cv-note-sent');
     if(sentEl) sentEl.style.display='block';
-    if(btn){ btn.textContent='Send another'; btn.disabled=false; btn.onclick=()=>{ sentEl.style.display='none'; ta.value=''; cvSubmitNote(jobId); }; }
+    if(btn){ btn.textContent='Send another'; btn.disabled=false; btn.onclick=()=>{ sentEl.style.display='none'; btn.textContent='Send message'; btn.onclick=cvSubmitNote; ta.focus(); }; }
   }catch(e){
     if(btn){ btn.disabled=false; btn.textContent='Send message'; }
-    alert('Could not send message — please try again or contact Dovetail directly.');
+    alert('Could not send message. '+(e.message||'Please try again or contact Dovetail directly.'));
   }
 }
 
-async function cvApproveExtra(jobId,extraId){
-  const btn=document.getElementById('cv-extra-approve-'+extraId);
-  if(btn){ btn.disabled=true; btn.textContent='Confirming…'; }
-  const ts=Date.now();
+async function cvApproveExtra(btn){
+  const label=btn.textContent;
+  btn.disabled=true; btn.textContent='Sending…';
   try{
-    const res=await fetch(API,{method:'POST',body:JSON.stringify({action:'approveExtra',jobId,extraId,ts})}).then(r=>r.json());
-    if(res&&res.error) throw new Error(res.error);
-    const row=btn?.closest('.cv-extra-approve-row');
-    if(row) row.innerHTML=`<span class="cv-extra-approved">✓ Approved by you on ${fmtExtraTs(ts)}</span>`;
+    const res=await linkCall({action:'clientApprove',link:_cvCode,extraId:btn.dataset.id,value:btn.dataset.value});
+    if(!res.success) throw new Error(res.error||'');
+    btn.closest('.cv-extra-approve-row').innerHTML=`<span class="cv-extra-approved">✓ Approved by you on ${fmtExtraTs(res.ts)}</span>`;
   }catch(e){
-    if(btn){ btn.disabled=false; btn.textContent='Confirm customer approved'; }
-    alert('Could not record your approval — please try again or contact Dovetail directly.');
+    btn.disabled=false; btn.textContent=label;
+    alert('Could not record your approval. '+(e.message||'Please try again or contact Dovetail directly.'));
   }
 }
+function fmtMoney(v){ return '£'+(parseFloat(v)||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+// Approved, but the price has been altered since
+function extraPriceMoved(e){ return !!e.customerApprovedAt&&e.approvedValue!==undefined&&String(e.approvedValue||'')!==String(e.value||''); }
 
 // ══════════════════════════════════════════════════════════════════════════
 //  CLIENT NOTES (admin: mark as read)
@@ -6024,74 +6145,41 @@ async function snAdd(jobId){
   await pushJob(job); renderAll();
 }
 
+function showOnly(id){
+  ['login-screen','main-screen','client-view','contractor-view'].forEach(x=>{ document.getElementById(x).style.display=x===id?'block':'none'; });
+}
+const LINK_OFF='<p style="padding:20px;color:#666;line-height:1.5">This link is no longer active. Please ask Dovetail for your new link.</p>';
+
 function initClientView(){
   const params=new URLSearchParams(location.search);
-  // Live link (new format) — fetches fresh data from the API
-  const liveJobId=params.get('client-live');
-  if(liveJobId){
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('main-screen').style.display='none';
-    document.getElementById('client-view').style.display='block';
-    loadClientViewLive(decodeURIComponent(liveJobId));
-    return true;
+  // Old links exposed too much, so they no longer open
+  if(params.has('client')||params.has('client-live')){
+    showOnly('client-view'); document.getElementById('cv-months').innerHTML=LINK_OFF; return true;
   }
-  // Static link (old format) — kept for backwards compatibility
-  const encoded=params.get('client');
-  if(!encoded) return false;
-  let data;
-  try{ data=JSON.parse(decodeURIComponent(escape(atob(encoded)))); }
-  catch(e){
-    document.getElementById('client-view').style.display='block';
-    document.getElementById('cv-months').innerHTML='<p style="padding:20px;color:#888">Invalid or expired link.</p>';
-    return true;
-  }
-  document.getElementById('login-screen').style.display='none';
-  document.getElementById('main-screen').style.display='none';
-  document.getElementById('client-view').style.display='block';
-  renderClientView(data);
+  const m=/^#c=([\w-]+)$/.exec(location.hash||'');
+  if(!m) return false;
+  _cvCode=m[1];
+  document.title='Your Dovetail project';
+  showOnly('client-view');
+  loadClientViewLive();
   return true;
 }
+window.addEventListener('hashchange',()=>{ if(/^#[ct]=/.test(location.hash)) location.reload(); });
 
-async function loadClientViewLive(jobId){
+async function loadClientViewLive(){
   const cvMonths=document.getElementById('cv-months');
   cvMonths.innerHTML='<div style="padding:24px;text-align:center;color:#888;font-size:14px">Loading your schedule…</div>';
   try{
-    const [jobsData,schedData]=await Promise.all([
-      fetch(API,{method:'POST',body:JSON.stringify({action:'getJobs'})}).then(r=>r.json()),
-      fetch(API,{method:'POST',body:JSON.stringify({action:'getSchedule'})}).then(r=>r.json())
-    ]);
-    const job=(jobsData.jobs||[]).map(parseJob).find(j=>j.id===jobId);
-    if(!job){
-      cvMonths.innerHTML='<p style="padding:20px;color:#888">Schedule not found. Please contact Dovetail for a new link.</p>';
-      return;
-    }
-    const allEntries=(schedData.entries||[]).filter(e=>e.jobId===jobId&&!e.isPlaceholder);
-    const clientActionEntries=allEntries.filter(e=>e.col==='client-actions');
-    const schedEntries=allEntries.filter(e=>e.col!=='notes'&&e.col!=='client-actions'&&e.col!=='todo');
-    const usedColIds=[...new Set(schedEntries.map(e=>e.col))];
-    const cols=contractorsAllCols().filter(c=>usedColIds.includes(c.id)&&c.id!=='notes'&&c.id!=='client-actions')
-      .map(c=>({id:c.id,label:c.label,bg:c.bg,text:c.text}));
-    // Build client actions list from schedule entries — sorted chronologically
-    const clientActions=clientActionEntries
-      .filter(e=>e.text)
-      .map(e=>({text:e.text||'',start:e.start||'',end:e.end||e.start||''}))
-      .sort((a,b)=>a.start.localeCompare(b.start));
-    const clientNotesHistory=(Array.isArray(job.clientNotes)?job.clientNotes:[])
-      .map(n=>({text:n.text||'',ts:n.ts||0}))
-      .sort((a,b)=>a.ts-b.ts);
-    const payload={
-      v:2,live:true,jobId,
-      job:{name:job.name||'',client:job.client||'',address:job.address||'',value:job.value||''},
-      entries:schedEntries.map(e=>({col:e.col,start:e.start,end:e.end||e.start,confirmed:!!e.confirmed,text:e.text||''})),
-      cols,
-      extras:Array.isArray(job.extras)?job.extras:[],
-      paymentLinks:job.paymentLinks||null,
-      invoiceDates:Array.isArray(job.paymentLinks?.invoiceDates)?job.paymentLinks.invoiceDates:[],
-      clientActions,
-      clientNotesHistory,
-      generated:schedDateStr(new Date())
-    };
-    renderClientView(payload);
+    const d=await linkCall({action:'clientView',link:_cvCode});
+    if(d.badLink){ cvMonths.innerHTML=LINK_OFF; return; }
+    if(!d.job) throw new Error(d.error||'');
+    const used=new Set(d.entries.map(e=>e.col));
+    const cols=[
+      ...SCHED_COLS.filter(c=>used.has(c.id)).map(c=>({id:c.id,label:(d.labels||{})[c.id]||c.label,bg:c.bg,text:c.text})),
+      ...(d.custom||[])
+    ];
+    renderClientView({...d,cols,live:true,clientNotesHistory:d.messages||[],
+      invoiceDates:(d.paymentLinks&&Array.isArray(d.paymentLinks.invoiceDates))?d.paymentLinks.invoiceDates:[]});
   }catch(e){
     cvMonths.innerHTML='<p style="padding:20px;color:#888">Unable to load schedule. Please check your connection and try again.</p>';
   }
@@ -6105,7 +6193,7 @@ function renderClientView(data){
   if(cols.length){
     document.getElementById('cv-legend').innerHTML=
       '<span class="cv-leg-label">Contractors:</span>'+
-      cols.map(c=>`<span class="cv-leg-chip" style="background:${c.bg};color:${c.text}">${esc(c.label)}</span>`).join('');
+      cols.map(c=>`<span class="cv-leg-chip" style="background:${esc(c.bg)};color:${esc(c.text)}">${esc(c.label)}</span>`).join('');
   }
   // Build dateStr → [{col, confirmed}]
   const dateMap={};
@@ -6117,7 +6205,7 @@ function renderClientView(data){
       if(dow!==0&&dow!==6){
         const ds=schedDateStr(cur);
         if(!dateMap[ds]) dateMap[ds]=[];
-        if(!dateMap[ds].some(x=>x.id===col.id)) dateMap[ds].push({...col,confirmed:e.confirmed,entryText:e.text||''});
+        if(!dateMap[ds].some(x=>x.id===col.id)) dateMap[ds].push({...col,confirmed:e.confirmed});
       }
       cur.setDate(cur.getDate()+1);
     }
@@ -6159,7 +6247,7 @@ function renderClientView(data){
           const isWeekend=c>=5, isToday=ds===todayStr, chips=dateMap[ds]||[];
           const chipsHtml=chips.map(ch=>
             `<div class="cv-chip" style="background:${ch.bg};color:${ch.text}">
-              ${ch.confirmed?'<i class="cv-chip-tick">✓</i>':''}<span>${esc(ch.label)}</span>${ch.entryText?`<span style="display:block;font-size:7.5px;font-weight:500;opacity:0.8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.entryText)}</span>`:''}
+              ${ch.confirmed?'<i class="cv-chip-tick">✓</i>':''}<span>${esc(ch.label)}</span>
             </div>`).join('');
           const invBadge=invMap[ds]?`<span class="cv-inv-badge">£ ${esc(invMap[ds])}</span>`:'';
           row+=`<td class="${isWeekend?'cv-we':''}${(chips.length||invMap[ds])?' cv-has-work':''}">
@@ -6180,16 +6268,16 @@ function renderClientView(data){
   if(extrasEl){
     if(extras.length){
       const extrasSum=extras.reduce((t,e)=>t+(parseFloat(e.value)||0),0);
-      const canApprove=!!(data.live&&data.jobId);
       extrasEl.innerHTML=`<div class="cv-extras">
         <div class="cv-extras-title">Additional Works / Extras <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--hint)">(inc VAT)</span></div>
         ${extras.map(e=>`<div class="cv-extra-row">
           <div class="cv-extra-main">
             <span class="cv-extra-desc">${esc(e.desc||e.description||'')}</span>
             ${e.ts?`<div class="cv-extra-added">Added ${fmtExtraTs(e.ts)}</div>`:''}
-            ${e.customerApprovedAt
+            ${e.customerApprovedAt&&!extraPriceMoved(e)
               ?`<div class="cv-extra-approve-row"><span class="cv-extra-approved">✓ Approved by you on ${fmtExtraTs(e.customerApprovedAt)}</span></div>`
-              :(canApprove?`<div class="cv-extra-approve-row"><button class="cv-extra-approve-btn" id="cv-extra-approve-${e.id}" onclick="cvApproveExtra('${data.jobId}','${e.id}')">Confirm customer approved</button></div>`:'')}
+              :`${extraPriceMoved(e)?`<div class="cv-extra-added">You approved this ${e.approvedValue?'at '+fmtMoney(e.approvedValue):'before it was priced'}. The price has changed since.</div>`:''}
+                <div class="cv-extra-approve-row"><button class="cv-extra-approve-btn" data-id="${esc(e.id)}" data-value="${esc(e.value)}" onclick="cvApproveExtra(this)">${e.value?`I approve this extra (${fmtMoney(e.value)})`:'I approve this extra (price to be agreed)'}</button></div>`}
           </div>
           ${e.value?`<span class="cv-extra-amount">£${parseFloat(e.value).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`
             :'<span class="cv-extra-amount" style="color:var(--hint);font-size:12px">To be agreed</span>'}
@@ -6214,7 +6302,7 @@ function renderClientView(data){
     const activeLinks=plLinks.filter(Boolean);
     const activeInvoiceDates=cvInvoiceDates.filter(Boolean);
     const activeExtraLinks=extraLinks.filter(Boolean);
-    if(pl&&(activeLinks.length||activeInvoiceDates.length||activeExtraLinks.length)){
+    if(pl&&(activeLinks.length||activeInvoiceDates.length||activeExtraLinks.length||(pl.paid||[]).some(Boolean))){
       const val=parseFloat(job.value)||0;
       const slots=pl.mode==='4'?[
         {pct:10,name:'Deposit'},{pct:30,name:'Stage 2'},{pct:30,name:'Stage 3'},{pct:20,name:'Stage 4'},{pct:10,name:'Final payment'}
@@ -6233,31 +6321,33 @@ function renderClientView(data){
         const dMs=new Date(ds+'T12:00:00').getTime();
         const diff=dMs-todayMs;
         let cls='cv-pmt-date-future', txt=label+': '+fmtInvDate(ds);
-        if(diff<0){ cls='cv-pmt-date-overdue'; txt=label+': '+fmtInvDate(ds)+' (overdue)'; }
-        else if(diff<=14*24*3600*1000){ cls='cv-pmt-date-upcoming'; txt=label+': '+fmtInvDate(ds)+' (soon)'; }
+        if(label!=='Sent'&&diff>=0&&diff<=14*24*3600*1000){ cls='cv-pmt-date-upcoming'; txt=label+': '+fmtInvDate(ds)+' (soon)'; }
         return `<span class="cv-pmt-date ${cls}">${txt}</span>`;
       }
+      const paid=Array.isArray(pl.paid)?pl.paid:[], extraPaid=Array.isArray(pl.extraPaid)?pl.extraPaid:[];
+      const PAID='<span class="cv-pmt-paid">✓ Paid</span>';
+      const payBtn=u=>/^https:\/\//i.test(u)?`<a class="cv-pmt-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Pay now ↗</a>`:'';
       const rows=slots.map((s,i)=>{
         const lnk=plLinks[i]||'';
         const invDate=cvInvoiceDates[i]||'';
         const exLnk=extraLinks[i]||'';
         const exDt=extraDates[i]||'';
-        if(!lnk&&!invDate&&!exLnk) return '';
+        if(!lnk&&!invDate&&!exLnk&&!paid[i]) return '';
         const amt=val?'£'+(val*s.pct/100).toLocaleString('en-GB',{minimumFractionDigits:0,maximumFractionDigits:2}):'';
         const exRow=exLnk?`<div class="cv-pmt-exinv-row">
           <div class="cv-pmt-info">
             <span class="cv-pmt-exinv-name">Extra invoice — ${s.name} <span style="color:var(--hint);font-weight:400">(inc VAT)</span></span>
-            ${invDateBadge(exDt,'Sent')}
+            ${extraPaid[i]?'':invDateBadge(exDt,'Sent')}
           </div>
-          <a class="cv-pmt-btn" href="${esc(exLnk)}" target="_blank">Pay now ↗</a>
+          ${extraPaid[i]?PAID:payBtn(exLnk)}
         </div>`:'';
         return `<div class="cv-pmt-row">
           <div class="cv-pmt-info">
             <span class="cv-pmt-name">${s.name} (${s.pct}%)</span>
             ${amt?`<span class="cv-pmt-amt">${amt}</span>`:''}
-            ${invDateBadge(invDate,'Invoice')}
+            ${paid[i]?'':invDateBadge(invDate,'Invoice')}
           </div>
-          ${lnk?`<a class="cv-pmt-btn" href="${esc(lnk)}" target="_blank">Pay now ↗</a>`:''}
+          ${paid[i]?PAID:payBtn(lnk)}
         </div>${exRow}`;
       }).filter(Boolean).join('');
       pmtEl.innerHTML=`<div class="cv-payments"><div class="cv-payments-title">Payments</div>${rows}</div>`;
@@ -6290,7 +6380,7 @@ function renderClientView(data){
 
   // Client notes submit form (only on live links)
   const notesFormEl=document.getElementById('cv-notes-form');
-  if(notesFormEl&&data.live&&data.jobId){
+  if(notesFormEl){
     const history=data.clientNotesHistory||[];
     const fmtMsgTs=ts=>{const d=new Date(ts);const SMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return d.getDate()+' '+SMON[d.getMonth()]+' '+d.getFullYear()+' at '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
     const historyHtml=history.length
@@ -6300,11 +6390,9 @@ function renderClientView(data){
       <div class="cv-notes-title">Client project notes</div>
       ${historyHtml}
       <textarea class="cv-notes-ta" id="cv-note-ta" placeholder="Leave a message or note for the Dovetail team — e.g. access info, questions, changes…" rows="3"></textarea>
-      <button class="cv-notes-btn" onclick="cvSubmitNote('${data.jobId}')">Send message</button>
+      <button class="cv-notes-btn" onclick="cvSubmitNote()">Send message</button>
       <div id="cv-note-sent" style="display:none" class="cv-notes-sent">✓ Your message has been sent to the Dovetail team.</div>
     </div>`;
-  } else if(notesFormEl){
-    notesFormEl.innerHTML='';
   }
 
   const SMONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -6318,48 +6406,33 @@ function renderClientView(data){
 // ══════════════════════════════════════════════════════════════════════════
 //  CONTRACTOR VIEW
 // ══════════════════════════════════════════════════════════════════════════
+let _ctvCode='';
 function initContractorView(){
-  const params=new URLSearchParams(location.search);
-  let ctvId=params.get('ctv');
-  let ctvName=params.get('n');
-  // Legacy: old links used #ctv=<base64>
-  if(!ctvId){
-    const hash=location.hash||'';
-    if(hash.startsWith('#ctv=')){
-      try{
-        const d=JSON.parse(decodeURIComponent(escape(atob(hash.slice(5)))));
-        ctvId=d.id; ctvName=d.name;
-      }catch(e){}
-    }
+  if(new URLSearchParams(location.search).has('ctv')||(location.hash||'').startsWith('#ctv=')){
+    showOnly('contractor-view'); document.getElementById('ctv-content').innerHTML=LINK_OFF;
+    document.getElementById('ctv-for').innerHTML=''; return true;
   }
-  if(!ctvId) return false;
-  _ctvId=ctvId;
-  _ctvName=ctvName||ctvId;
-  document.getElementById('login-screen').style.display='none';
-  document.getElementById('main-screen').style.display='none';
-  document.getElementById('contractor-view').style.display='block';
-  const forEl=document.getElementById('ctv-for');
-  if(forEl) forEl.innerHTML=`<span class="ctv-for-name">Schedule for ${esc(_ctvName)}</span>`;
+  const m=/^#t=([\w-]+)$/.exec(location.hash||'');
+  if(!m) return false;
+  _ctvCode=m[1];
+  document.title='Dovetail schedule';
+  showOnly('contractor-view');
   loadContractorView();
   return true;
 }
 
 async function loadContractorView(){
-  if(!_ctvId) return;
+  if(!_ctvCode) return;
+  const box=document.getElementById('ctv-content');
   try{
-    const [schedData,jobsData]=await Promise.all([
-      apiCall({action:'getSchedule'}),
-      apiCall({action:'getJobs'})
-    ]);
-    const twoWeeksAgo=schedDateStr(new Date(Date.now()-14*24*3600*1000));
-    const entries=(schedData.entries||[])
-      .filter(e=>e.col===_ctvId&&!e.isPlaceholder&&(e.end||e.start)>=twoWeeksAgo)
-      .sort((a,b)=>a.start.localeCompare(b.start));
-    const jobsMap={};
-    (jobsData.jobs||[]).forEach(j=>{ jobsMap[j.id]=parseJob(j); });
-    renderContractorView(entries,jobsMap);
+    const d=await linkCall({action:'contractorView',link:_ctvCode});
+    if(d.badLink){ box.innerHTML=LINK_OFF; document.getElementById('ctv-for').innerHTML=''; return; }
+    if(!Array.isArray(d.entries)) throw new Error(d.error||'');
+    const name=d.name||(SCHED_COLS.find(c=>c.id===d.id)||{}).label||'you';
+    document.getElementById('ctv-for').innerHTML=`<span class="ctv-for-name">Schedule for ${esc(name)}</span>`;
+    renderContractorView(d.entries);
   }catch(e){
-    document.getElementById('ctv-content').innerHTML='<div class="ctv-empty">Could not load schedule — tap Refresh to try again.</div>';
+    box.innerHTML='<div class="ctv-empty">Could not load schedule — tap Refresh to try again.</div>';
   }
 }
 
@@ -6368,9 +6441,8 @@ function ctvReload(){
   loadContractorView();
 }
 
-function renderContractorView(entries,jobsMap){
+function renderContractorView(entries){
   const today=schedDateStr(new Date());
-  const lastNotified=parseInt(localStorage.getItem('ctv_notified_'+_ctvId)||'0');
   const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const DO=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   function fd(ds){ const d=new Date(ds+'T12:00:00'); return DO[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()]; }
@@ -6395,9 +6467,8 @@ function renderContractorView(entries,jobsMap){
 
   let html='', lastWk=null;
   entries.forEach(e=>{
-    const job=e.jobId?jobsMap[e.jobId]:null;
+    const job=e.job;
     const isPast=(e.end||e.start)<today;
-    const isNew=lastNotified>0&&(e.updatedAt||0)>lastNotified;
     const confirmed=!!e.confirmed;
     const wk=weekOf(e.start);
     if(wk!==lastWk){
@@ -6409,18 +6480,17 @@ function renderContractorView(entries,jobsMap){
     const phase=(e.text&&job)?e.text:'';
     const addr=job&&job.address?job.address.trim():'';
     const keyCode=job&&job.keyCode?job.keyCode.trim():'';
-    const notes=job&&job.contractorNotes?job.contractorNotes.trim():'';
+    const notes=job&&job.notes?job.notes.trim():'';
     const mapsUrl=addr?`https://maps.google.com/?q=${encodeURIComponent(addr)}`:'';
     html+=`<div class="ctv-entry${confirmed?' ctv-confirmed':''}${isPast?' ctv-past':''}">
       <div class="ctv-entry-badges">
         <span class="ctv-badge ctv-badge-date">${fdr(e.start,e.end)}</span>
-        ${isNew?`<span class="ctv-badge ctv-badge-new">⚠ Updated</span>`:''}
         ${confirmed?`<span class="ctv-badge ctv-badge-confirmed">✓ Confirmed</span>`:`<span class="ctv-badge ctv-badge-prov">Provisional</span>`}
       </div>
       <div class="ctv-job-name">${esc(jobName)}</div>
       ${phase?`<div class="ctv-phase">${esc(phase)}</div>`:''}
       ${addr?`<div class="ctv-detail-row"><span class="ctv-detail-ico">📍</span>${mapsUrl?`<a class="ctv-addr-link" href="${mapsUrl}" target="_blank">${esc(addr)}</a>`:`<span>${esc(addr)}</span>`}</div>`:''}
-      ${keyCode?`<div class="ctv-detail-row"><span class="ctv-detail-ico">🔑</span><div class="ctv-keycode-box">${esc(keyCode)}</div></div>`:''}
+      ${keyCode?`<div class="ctv-detail-row"><span class="ctv-detail-ico">🔑</span><div class="ctv-keycode-box">${esc(keyCode)}</div></div>`:(job&&job.keyLater?`<div class="ctv-detail-row"><span class="ctv-detail-ico">🔑</span><span>Key code will show here 3 days before you start</span></div>`:'')}
       ${notes?`<div class="ctv-detail-row" style="align-items:flex-start"><span class="ctv-detail-ico" style="margin-top:2px">ℹ️</span><div class="ctv-notes-box">${esc(notes).replace(/\n/g,'<br>')}</div></div>`:''}
     </div>`;
   });
@@ -6444,7 +6514,7 @@ function clmClose(){ document.getElementById('clm-modal').classList.remove('open
 
 function clmRender(){
   const today=schedDateStr(new Date());
-  const allCols=contractorsAllCols().filter(c=>c.id!=='notes');
+  const allCols=contractorsAllCols().filter(c=>!['notes','client-actions','invoices'].includes(c.id));
   document.getElementById('clm-body').innerHTML=allCols.map(col=>{
     const lastTs=parseInt(localStorage.getItem('ctv_notified_'+col.id)||'0');
     const lastLabel=lastTs?_clmRelTime(lastTs):'Never notified';
@@ -6458,8 +6528,9 @@ function clmRender(){
         <div class="clm-name">${esc(col.label)}</div>
         <div class="clm-meta">${phone?`<span style="font-family:'JetBrains Mono',monospace">${esc(phone)}</span> · `:''}${upcoming} upcoming · ${lastLabel}</div>
       </div>
-      <button class="clm-btn clm-copy" onclick="clmCopyLink('${safeId}','${safeName}')">Copy link</button>
-      <button class="clm-btn clm-wa" onclick="clmNotify('${safeId}','${safeName}','${waPhone}')"${!waPhone?' title="Add a phone number in Manage Contractors first"':''}>>
+      <button class="clm-btn clm-copy" onclick="clmCopyLink('${safeId}')">Copy link</button>
+      <button class="clm-btn clm-new" onclick="clmResetLink('${safeId}')" title="Turn off the current link and make a new one">New link</button>
+      <button class="clm-btn clm-wa" onclick="clmNotify('${safeId}','${safeName}','${waPhone}')"${!waPhone?' title="Add a phone number in Manage Contractors first"':''}>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:-1px;margin-right:3px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.115.549 4.1 1.504 5.832L0 24l6.335-1.484A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.793 9.793 0 01-5.003-1.374l-.358-.213-3.758.88.927-3.67-.233-.378A9.78 9.78 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
         Notify
       </button>
@@ -6473,23 +6544,8 @@ function _clmRelTime(ts){
   return `Notified ${d}d ago`;
 }
 
-async function _clmShortUrl(colId,colName){
-  const longUrl=location.origin+location.pathname+'?ctv='+encodeURIComponent(colId)+'&n='+encodeURIComponent(colName);
-  try{
-    const result=await apiCall({action:'shortUrl',url:longUrl});
-    if(result&&result.short&&result.short!==longUrl) return result.short;
-  }catch(e){}
-  return longUrl;
-}
-
-async function clmCopyLink(colId,colName){
-  showToast('Generating short link…');
-  const url=await _clmShortUrl(colId,colName);
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(()=>showToast('Link copied!'))
-      .catch(()=>{ prompt('Copy this link:',url); });
-  } else { prompt('Copy this link:',url); }
-}
+function clmCopyLink(colId){ return copyShareLink('contractor',colId,false,'Link copied!'); }
+function clmResetLink(colId){ return copyShareLink('contractor',colId,true,'New link copied!'); }
 
 async function clmNotify(colId,colName,waPhone){
   const today=schedDateStr(new Date());
@@ -6508,7 +6564,9 @@ async function clmNotify(colId,colName,waPhone){
   const changed=lastNotified>0?upcoming.filter(e=>(e.updatedAt||0)>lastNotified):[];
 
   showToast('Generating message…');
-  const link=await _clmShortUrl(colId,colName);
+  let link;
+  try{ link=await getShareLink('contractor',colId,false); }
+  catch(e){ showToast('Couldn\'t get the link — '+e.message); return; }
 
   let msg=`Hi ${colName},\n\n`;
   if(changed.length){
@@ -6525,7 +6583,8 @@ async function clmNotify(colId,colName,waPhone){
     const job=e.jobId?jobs.find(j=>j.id===e.jobId):null;
     const name=job?(job.name||'Job'):(e.text||'—');
     const addr=job&&job.address?'\n  📍 '+job.address:'';
-    const key=job&&job.keyCode?'\n  🔑 '+job.keyCode:'';
+    // Key codes stay out of messages, which get forwarded: they show on the link nearer the time
+    const key=job&&job.keyCode?'\n  🔑 Key code: on your link from 3 days before':'';
     msg+=`• ${name}${e.text&&job?' ('+e.text+')':''}: ${fdr(e.start,e.end)}${e.confirmed?' ✓':' (provisional)'}${addr}${key}\n`;
   });
   msg+=`\nView your live schedule here:\n${link}`;
@@ -6557,7 +6616,7 @@ function schedInit(){
   peekInit();
   schedRenderToggles();
   schedRenderDropdown();
-  schedLoadFromAPI();
+  schedSync();
   contractorsLoadFromAPI();
   // Infinite scroll: extend when user scrolls near bottom of page
   let schedScrollBusy=false;
@@ -6756,7 +6815,7 @@ function buildBomSection(jobId, isNew){
             <div class="bom-detail-field">
               <div class="bom-detail-label">Supplier / notes</div>
               <input class="bom-detail-input" type="text" placeholder="e.g. Travis Perkins"
-                value="${item.supplier||''}"
+                value="${esc(item.supplier)}"
                 onchange="bomSetField('${jobId}',${idx},'supplier',this.value)"/>
             </div>
             <div class="bom-detail-field">

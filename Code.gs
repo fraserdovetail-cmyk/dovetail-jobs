@@ -1,607 +1,625 @@
 // ════════════════════════════════════════════════════════════════════════════
-//  DOVETAIL JOB PORTAL — Google Apps Script backend  v2
-//  Deploy: Extensions → Apps Script → Deploy → Manage deployments
-//         → edit existing → New version → Deploy  (URL stays the same)
+//  DOVETAIL JOB PORTAL — Google Apps Script backend  v3
+//  Deploy: Deploy → Manage deployments → edit (pencil) → New version → Deploy
+//          (the web address stays the same)
+//
+//  WHO CAN ASK FOR WHAT
+//    Staff      — every action needs the token that login() gives for a PIN
+//    Customer   — a private link code: that one job, nothing else
+//    Contractor — a private link code: that contractor's own bookings only
+//
+//  SCRIPT PROPERTIES (Project Settings → Script Properties)
+//    PASSCODE         Tom's PIN     — exactly 6 digits
+//    PASSCODE_FRASER  Fraser's PIN  — exactly 6 digits
+//    The rest are created and managed by this script.
+//    Changing a PIN signs that person out everywhere.
+//
+//  This file is in a public repository: never put PINs, phone numbers or
+//  customer details in it.
 // ════════════════════════════════════════════════════════════════════════════
 
-// ─── SPREADSHEET ─────────────────────────────────────────────────────────────
 const SPREADSHEET_ID = '1H40bB1iTibRGz5ZyxLvypPiXd8B7une83Pz87qt0R6E';
+const TZ = 'Europe/London';
+const SESSION_HOURS = 12;
+const KEYCODE_DAYS_BEFORE = 3;   // contractors see a key code this many days before they start
+const BACKUP_KEEP_DAYS = 30;
+
+// Starting phone numbers, used once if none are stored yet. Blank in GitHub.
+const SEED_PHONES = {};
+
 function getSpreadsheet() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
+function props() { return PropertiesService.getScriptProperties(); }
+function todayStr() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
 
 // ─── ENTRY POINTS ────────────────────────────────────────────────────────────
 
-function doGet(e) {
-  if (e && e.parameter && e.parameter.ping) {
-    try {
-      const ss = getSpreadsheet();
-      const jobSheet = getJobsSheet();
-      const headers = jobSheet.getLastRow() > 0
-        ? jobSheet.getRange(1, 1, 1, jobSheet.getLastColumn()).getValues()[0].map(String)
-        : [];
-      return ContentService.createTextOutput(JSON.stringify({
-        ok: true,
-        spreadsheetName: ss.getName(),
-        sheets: ss.getSheets().map(s => s.getName() + '(' + s.getLastRow() + 'rows)'),
-        jobSheet: jobSheet.getName(),
-        jobRows: jobSheet.getLastRow(),
-        headers: headers
-      })).setMimeType(ContentService.MimeType.JSON);
-    } catch(err) {
-      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-  }
-  return handleRequest(e);
-}
-function doPost(e) { return handleRequest(e); }
+const PUBLIC_ACTIONS = {
+  login:          function(b) { return login(b.passcode, b.device); },
+  clientView:     function(b) { return clientView(b.link); },
+  clientNote:     function(b) { return clientNote(b.link, b.text); },
+  clientApprove:  function(b) { return clientApprove(b.link, b.extraId, b.value); },
+  contractorView: function(b) { return contractorView(b.link); }
+};
 
-function handleRequest(e) {
+const STAFF_ACTIONS = {
+  getJobs:         function(b) { return { jobs: getJobs(), backupError: props().getProperty('backup_error') || '' }; },
+  patchJob:        function(b) { return write(function() { return patchJob(b.id, b.fields, b.base, b.isNew); }); },
+  deleteJob:       function(b) { return write(function() { return deleteJob(b.id); }); },
+  getSchedule:     function(b) { return { entries: readSchedule() }; },
+  syncSchedule:    function(b) { return write(function() { return syncSchedule(b.upserts, b.deletes); }); },
+  getContractors:  function(b) { return getContractors(); },
+  saveContractors: function(b) { return write(function() { return saveContractors(b); }); },
+  getLink:         function(b) { return withLock(function() { return getLink(b.type, b.key, false); }); },
+  resetLink:       function(b) { return withLock(function() { return getLink(b.type, b.key, true); }); }
+};
+
+function doGet() { return reply({ ok: true }); }
+
+function doPost(e) {
+  let body;
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
+  catch (err) { return reply({ error: 'Bad request' }); }
+  const action = String(body.action || '');
   try {
-    const raw  = (e && e.postData) ? e.postData.contents : '{}';
-    const body = JSON.parse(raw || '{}');
-    let result;
-
-    switch (body.action) {
-      case 'getJobs':         result = getJobs();                         break;
-      case 'saveJob':         result = saveJob(body.job);                 break;
-      case 'deleteJob':       result = deleteJob(body.id);                break;
-      case 'getSchedule':     result = getSchedule();                     break;
-      case 'saveSchedule':    result = saveSchedule(body.entries);        break;
-      case 'getContractors':  result = getContractors();                  break;
-      case 'saveContractors': result = saveContractors(body.contractors); break;
-      case 'addClientNote':     result = addClientNote(body.jobId, body.note); break;
-      case 'approveExtra':      result = approveExtra(body.jobId, body.extraId, body.ts); break;
-      case 'validatePasscode':  result = validatePasscode(body.passcode);    break;
-      case 'shortUrl':          result = { short: body.url || '' };          break;
-      default:                  result = { error: 'Unknown action: ' + body.action };
-    }
-
-    return ContentService
-      .createTextOutput(JSON.stringify(result))
-      .setMimeType(ContentService.MimeType.JSON);
-
+    if (Object.prototype.hasOwnProperty.call(PUBLIC_ACTIONS, action)) return reply(PUBLIC_ACTIONS[action](body));
+    if (!sessionUser(body.token)) return reply({ error: 'Please sign in', auth: true });
+    if (Object.prototype.hasOwnProperty.call(STAFF_ACTIONS, action)) return reply(STAFF_ACTIONS[action](body));
+    return reply({ error: 'Unknown action' });
   } catch (err) {
-    Logger.log('handleRequest error: ' + err.toString());
-    return ContentService
-      .createTextOutput(JSON.stringify({ error: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+    Logger.log(action + ' error: ' + err + '\n' + (err && err.stack));
+    // Never pass a failure off as "no data": the portal must know it failed
+    return reply({ error: Object.prototype.hasOwnProperty.call(PUBLIC_ACTIONS, action) ? 'Something went wrong — please try again' : String(err) });
   }
 }
+
+function reply(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// One writer at a time, so two people saving together can't overwrite each other
+function withLock(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try { const r = fn(); SpreadsheetApp.flush(); return r; }
+  finally { lock.releaseLock(); }
+}
+function write(fn) { return withLock(function() { dailyBackup(); return fn(); }); }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  LOGIN
+// ════════════════════════════════════════════════════════════════════════════
+
+function secret() {
+  let s = props().getProperty('SESSION_SECRET');
+  if (!s) {
+    s = Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid();
+    props().setProperty('SESSION_SECRET', s);
+  }
+  return s;
+}
+function sign(text) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text, secret()));
+}
+function sameText(a, b) {
+  a = String(a); b = String(b);
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function pinFor(user) {
+  return (props().getProperty(user === 'fraser' ? 'PASSCODE_FRASER' : 'PASSCODE') || '').trim();
+}
+
+function makeToken(user) {
+  const body = user + '.' + (Date.now() + SESSION_HOURS * 3600000) + '.' + Utilities.getUuid();
+  return body + '.' + sign('session|' + body + '|' + pinFor(user));
+}
+function sessionUser(token) {
+  const p = String(token || '').split('.');
+  if (p.length !== 4 || (p[0] !== 'tom' && p[0] !== 'fraser')) return null;
+  if (!(Number(p[1]) > Date.now()) || !pinFor(p[0])) return null;
+  const body = p.slice(0, 3).join('.');
+  return sameText(p[3], sign('session|' + body + '|' + pinFor(p[0]))) ? p[0] : null;
+}
+
+// Five wrong PINs locks sign-in for 15 minutes. A phone or laptop that has
+// signed in before has its own count, so a stranger guessing can't lock you out.
+function login(entered, device) {
+  return withLock(function() {
+    const tom = pinFor('tom'), fraser = pinFor('fraser');
+    if (!/^\d{6}$/.test(tom) || (fraser && !/^\d{6}$/.test(fraser))) {
+      return { error: 'PINs must be 6 digits — update them in Script Properties' };
+    }
+    const d = String(device || '').split('.');
+    const known = d.length === 2 && sameText(d[1], sign('device|' + d[0]));
+    const key = known ? 'fail_' + d[0] : 'fail_new';
+    let f = JSON.parse(props().getProperty(key) || '{"n":0,"until":0}');
+    if (f.until > Date.now()) {
+      return { error: 'Too many wrong PINs — try again in ' + Math.ceil((f.until - Date.now()) / 60000) + ' min' };
+    }
+    entered = String(entered || '').trim();
+    const user = sameText(entered, tom) ? 'tom' : (fraser && sameText(entered, fraser) ? 'fraser' : null);
+    if (!user) {
+      f = { n: f.n + 1, until: 0 };
+      if (f.n >= 5) f = { n: 0, until: Date.now() + 15 * 60000 };
+      props().setProperty(key, JSON.stringify(f));
+      return { valid: false };
+    }
+    // Only a known device clears its count: otherwise nothing would be gained
+    // by it, and the shared count simply expires with its lock.
+    if (known) props().deleteProperty(key);
+    let deviceToken = device;
+    if (!known) { const id = Utilities.getUuid(); deviceToken = id + '.' + sign('device|' + id); }
+    return { valid: true, user: user, token: makeToken(user), device: deviceToken };
+  });
+}
+
+// Lost a phone? Run this from the editor: every device must enter a PIN again.
+function signOutEverywhere() { props().deleteProperty('SESSION_SECRET'); }
 
 // ════════════════════════════════════════════════════════════════════════════
 //  JOBS
-//
-//  Adding a new field to the portal:
-//    1. Add the key to JOB_COLS below
-//    2. Redeploy the script (Manage deployments → edit → New version)
-//    3. The column will be added to the sheet automatically on the next save
+//  To add a field: add it to JOB_COLS and jobPayload() in index.html, then
+//  redeploy. The sheet column is added on the next save.
 // ════════════════════════════════════════════════════════════════════════════
 
 const JOB_COLS = [
-  'id',
-  'ref',
-  'name',
-  'client',
-  'phone',
-  'email',
-  'address',
-  'value',
-  'startDate',
-  'startTime',
-  'prestartDate',
-  'prestartTime',
-  'durationNum',
-  'durationUnit',
-  'notes',
-  'stage',
-  'declined',
-  'created',
-  'updated',
-  'gcalAdded',
-  'depositReceived',
-  'activityLog',     // JSON string
-  'siteLog',         // JSON string
-  'promptHistory',   // JSON string
-  'bom',             // JSON string
-  'bomFilename',
-  'extras',          // JSON string
-  'paymentLinks',    // JSON string  ← Monzo payment links
-  'keyCode',
-  'contractorNotes',
-  'clientNotes',    // JSON string — notes posted by client from the client portal
-  'bomDropboxUrl',
+  'id', 'ref', 'name', 'client', 'phone', 'email', 'address', 'value',
+  'startDate', 'startTime', 'prestartDate', 'prestartTime', 'durationNum', 'durationUnit',
+  'notes', 'stage', 'declined', 'created', 'updated', 'gcalAdded', 'depositReceived',
+  'activityLog', 'siteLog', 'promptHistory', 'bom', 'bomFilename', 'extras', 'paymentLinks',
+  'keyCode', 'contractorNotes', 'clientNotes', 'bomDropboxUrl'
 ];
+// Stored as plain text, so Sheets can't drop a leading 0 or run text as a formula
+const TEXT_COLS = ['id', 'ref', 'name', 'client', 'phone', 'email', 'address', 'startTime', 'prestartTime',
+  'notes', 'activityLog', 'siteLog', 'promptHistory', 'bom', 'bomFilename', 'extras', 'paymentLinks',
+  'keyCode', 'contractorNotes', 'clientNotes', 'bomDropboxUrl'];
+// Lists merged item by item, with what identifies an item
+const LIST_COLS = { activityLog: 'ts', siteLog: 'ts', extras: 'id', clientNotes: 'id' };
 
-// Find the Jobs sheet — prefers a named sheet that has data, falls back to any sheet with data.
 function getJobsSheet() {
   const ss = getSpreadsheet();
   const named = ss.getSheetByName('Jobs') || ss.getSheetByName('jobs');
   if (named && named.getLastRow() > 1) return named;
-  // Named sheet empty or missing — find Sheet1 or the first sheet that has data
-  return ss.getSheetByName('Sheet1') || ss.getSheets().find(s => s.getLastRow() > 1) || ss.getSheets()[0];
+  return ss.getSheetByName('Sheet1') || ss.getSheets().find(function(s) { return s.getLastRow() > 1; }) || ss.getSheets()[0];
 }
 
-// Return lowercase header array, automatically appending any columns from
-// JOB_COLS that are missing.  Case-insensitive — works with existing sheets
-// that have headers like 'ID', 'Ref', 'Name', etc.
-function getAndEnsureHeaders(sheet) {
+function squash(v) { return String(v).trim().toLowerCase().replace(/\s+/g, ''); }
+
+// Column names in the portal's own spelling, e.g. 'Start Date' → 'startDate'
+function jobHeaders(sheet, addMissing) {
   const lastCol = sheet.getLastColumn();
-  const rawHeaders = lastCol > 0
-    ? sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(v => String(v).trim())
-    : [];
-  const lcHeaders = rawHeaders.map(h => h.toLowerCase());
-
-  JOB_COLS.forEach(col => {
-    if (!lcHeaders.includes(col.toLowerCase())) {
-      const nextCol = rawHeaders.length + 1;
-      sheet.getRange(1, nextCol).setValue(col);
-      rawHeaders.push(col);
-      lcHeaders.push(col.toLowerCase());
-    }
+  const raw = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0] : [];
+  const heads = raw.map(function(h) {
+    const k = squash(h);
+    return JOB_COLS.find(function(c) { return c.toLowerCase() === k; }) || k;
   });
+  if (addMissing) {
+    JOB_COLS.forEach(function(c) {
+      if (heads.indexOf(c) < 0) { heads.push(c); sheet.getRange(1, heads.length).setValue(c); }
+    });
+  }
+  return heads;
+}
 
-  return lcHeaders; // always lowercase for consistent key lookup
+function cellText(col, v) {
+  if (v === null || v === undefined) return '';
+  if (v instanceof Date) {
+    if (isNaN(v.getTime())) return '';
+    return /Time$/.test(col) ? Utilities.formatDate(v, getSpreadsheet().getSpreadsheetTimeZone(), 'HH:mm')
+                             : Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  }
+  if (col === 'phone' && typeof v === 'number' && String(v).length === 10) return '0' + v; // 0 dropped by Sheets
+  return String(v);
 }
 
 function getJobs() {
-  try {
-    const sheet = getJobsSheet();
-    if (!sheet || sheet.getLastRow() < 2) return { jobs: [] };
-
-    const lastRow = sheet.getLastRow();
-    const lastCol = sheet.getLastColumn();
-    if (lastCol === 0) return { jobs: [] };
-
-    const allData  = sheet.getRange(1, 1, lastRow, lastCol).getValues();
-    const lcHeaders = allData[0].map(v => String(v).trim().toLowerCase().replace(/\s+/g,''));
-    const idIdx    = lcHeaders.indexOf('id');
-
-    if (idIdx === -1) {
-      Logger.log('getJobs: no "id" column found. Headers: ' + lcHeaders.join(', '));
-      return { jobs: [] };
-    }
-
-    const jobs = [];
-    for (let r = 1; r < allData.length; r++) {
-      const row = allData[r];
-      const idVal = String(row[idIdx] || '').trim();
-      if (!idVal) continue;
-
-      const job = {};
-      lcHeaders.forEach((h, i) => {
-        const v = row[i];
-        if (!h) return;
-        // Format Date objects as YYYY-MM-DD so the client never has to guess
-        if (v instanceof Date) {
-          job[h] = isNaN(v.getTime()) ? '' : Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-        } else {
-          job[h] = (v === null || v === undefined) ? '' : String(v);
-        }
-      });
-      // Fill any fields not yet in the sheet with empty string
-      JOB_COLS.forEach(col => { if (job[col] === undefined) job[col] = ''; });
-      jobs.push(job);
-    }
-
-    return { jobs };
-  } catch (err) {
-    Logger.log('getJobs error: ' + err.toString());
-    return { jobs: [], error: err.toString() };
-  }
+  const sheet = getJobsSheet();
+  if (sheet.getLastRow() < 2) return [];
+  const heads = jobHeaders(sheet, false);
+  if (heads.indexOf('id') < 0) throw new Error('Jobs sheet has no "id" column');
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, heads.length).getValues().map(function(row) {
+    const job = {};
+    JOB_COLS.forEach(function(c) { job[c] = ''; });
+    heads.forEach(function(h, i) { if (h) job[h] = cellText(h, row[i]); });
+    return job;
+  }).filter(function(j) { return j.id.trim(); });
 }
 
-function saveJob(job) {
-  if (!job || !job.id) return { error: 'Missing job id' };
-  try {
-    const sheet     = getJobsSheet();
-    const lcHeaders = getAndEnsureHeaders(sheet); // adds missing columns
+function jobRow(sheet, heads, id) {
+  const last = sheet.getLastRow();
+  if (last < 2) return -1;
+  const ids = sheet.getRange(2, heads.indexOf('id') + 1, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]).trim() === String(id).trim()) return i + 2;
+  return -1;
+}
 
-    // Normalise the incoming job to a lowercase-keyed map so camelCase fields
-    // (e.g. siteLog, activityLog) match the lowercased sheet headers.
-    const jobLc = {};
-    Object.keys(job).forEach(k => { jobLc[k.toLowerCase()] = job[k]; });
+function parseList(v) {
+  if (!v) return [];
+  const list = typeof v === 'string' ? JSON.parse(v) : v;
+  return Array.isArray(list) ? list : [];
+}
 
-    const rowData = lcHeaders.map(h => {
-      const v = jobLc[h];
-      return (v !== undefined && v !== null) ? v : '';
-    });
+// Apply what one device changed (from → to) to the list as it is now, keeping
+// anything added by someone else in the meantime.
+function mergeList(now, from, to, key) {
+  const id = function(x) { return String(x[key]); };
+  const text = JSON.stringify;
+  const before = {}, after = {};
+  from.forEach(function(x) { before[id(x)] = text(x); });
+  to.forEach(function(x) { after[id(x)] = x; });
+  const out = now.filter(function(x) { return !(id(x) in before) || (id(x) in after); }).map(function(x) {
+    const a = after[id(x)];
+    return a && text(a) !== before[id(x)] ? a : x;
+  });
+  const have = {};
+  out.forEach(function(x) { have[id(x)] = 1; });
+  to.forEach(function(x) { if (!have[id(x)] && !(id(x) in before)) out.push(x); });
+  return out;
+}
 
-    // Find the existing row for this job (match by id, case-insensitive)
-    const idColIdx = lcHeaders.indexOf('id') + 1; // 1-based
-    let targetRow  = -1;
-    const lastRow  = sheet.getLastRow();
+// Saves only the fields that changed. For lists, `base` is the list as that
+// device last saw it, so messages and approvals that arrived since are kept.
+function patchJob(id, fields, base, isNew) {
+  if (!id || !fields) throw new Error('Missing job details');
+  const sheet = getJobsSheet();
+  const heads = jobHeaders(sheet, true);
+  let row = jobRow(sheet, heads, id);
+  if (row < 0 && !isNew) return { success: true, missing: true }; // deleted elsewhere
+  base = base || {};
 
-    if (lastRow > 1 && idColIdx > 0) {
-      const ids = sheet.getRange(2, idColIdx, lastRow - 1, 1).getValues();
-      for (let i = 0; i < ids.length; i++) {
-        if (String(ids[i][0]).trim() === String(job.id).trim()) {
-          targetRow = i + 2;
-          break;
-        }
+  const changes = {};
+  Object.keys(fields).forEach(function(c) { if (c !== 'id' && JOB_COLS.indexOf(c) > -1) changes[c] = fields[c]; });
+
+  if (row < 0) {
+    row = sheet.getLastRow() + 1;
+    changes.id = id;
+  } else {
+    Object.keys(LIST_COLS).forEach(function(c) {
+      if (!(c in changes)) return;
+      const now = parseList(String(sheet.getRange(row, heads.indexOf(c) + 1).getValue() || ''));
+      const merged = mergeList(now, parseList(base[c]), parseList(changes[c]), LIST_COLS[c]);
+      if (c === 'extras') {
+        merged.forEach(function(x) {
+          const was = now.find(function(n) { return String(n.id) === String(x.id); });
+          if (was && was.customerApprovedAt && (was.customerApprovedAt > (x.customerApprovedAt || 0))) {
+            x.customerApprovedAt = was.customerApprovedAt;
+            x.approvedValue = was.approvedValue;
+          }
+        });
       }
-    }
-
-    if (targetRow > 0) {
-      sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);
-    } else {
-      sheet.appendRow(rowData);
-    }
-
-    return { success: true };
-  } catch (err) {
-    Logger.log('saveJob error: ' + err.toString());
-    return { error: err.toString() };
+      changes[c] = JSON.stringify(merged);
+    });
   }
+  setCells(sheet, heads, row, changes);
+  return { success: true };
+}
+
+function setCells(sheet, heads, row, changes) {
+  // Check sizes first so a save is all or nothing
+  Object.keys(changes).forEach(function(c) {
+    if (String(changes[c]).length > 49000) throw new Error('"' + c + '" is too long to save');
+  });
+  Object.keys(changes).forEach(function(c) {
+    const cell = sheet.getRange(row, heads.indexOf(c) + 1);
+    if (TEXT_COLS.indexOf(c) > -1) cell.setNumberFormat('@');
+    const v = changes[c];
+    cell.setValue(v === null || v === undefined ? '' : v);
+  });
 }
 
 function deleteJob(id) {
-  if (!id) return { error: 'Missing id' };
-  try {
-    const sheet   = getJobsSheet();
-    const lastRow = sheet.getLastRow();
-    if (lastRow < 2) return { success: true };
-
-    const headers  = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
-                       .map(v => String(v).trim().toLowerCase());
-    const idColIdx = headers.indexOf('id') + 1;
-    if (idColIdx === 0) return { error: 'No id column in sheet' };
-
-    const ids = sheet.getRange(2, idColIdx, lastRow - 1, 1).getValues();
-    for (let i = ids.length - 1; i >= 0; i--) {
-      if (String(ids[i][0]).trim() === String(id).trim()) {
-        sheet.deleteRow(i + 2);
-        break;
-      }
-    }
-    return { success: true };
-  } catch (err) {
-    Logger.log('deleteJob error: ' + err.toString());
-    return { error: err.toString() };
-  }
+  if (!id) throw new Error('Missing id');
+  const sheet = getJobsSheet();
+  const row = jobRow(sheet, jobHeaders(sheet, false), id);
+  if (row > 0) sheet.deleteRow(row);
+  removeLinks('client', id);
+  return { success: true };
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-//  SCHEDULE  — stored one row per ISO week to avoid the 50k-char cell limit
-//
-//  Sheet layout (after migration):
-//    A1         = "SCHEDULE_V2"  (sentinel — distinguishes new from old format)
-//    A2, A3 … = ISO week key e.g. "2026-W27"  (or "unscheduled" for no date)
-//    B2, B3 … = JSON array of entries for that week
-//
-//  Old format (A1 = raw JSON array) is auto-migrated on first getSchedule()
-//  call — no data is lost and no manual action is needed.
-//
-//  The getSchedule / saveSchedule API contract is unchanged: the frontend
-//  always sends and receives a flat array of all entries.
+//  SCHEDULE — A1 = "SCHEDULE_V2"; from row 2: A = ISO week, B = JSON entries.
+//  A busy week is split over several rows to stay under the cell size limit.
 // ════════════════════════════════════════════════════════════════════════════
 
-function getScheduleSheet() {
+function getTab(name) {
   const ss = getSpreadsheet();
-  let sheet = ss.getSheetByName('Schedule');
-  if (!sheet) sheet = ss.insertSheet('Schedule');
-  return sheet;
+  return ss.getSheetByName(name) || ss.insertSheet(name, ss.getSheets().length);
 }
 
-// Returns an ISO week key like "2026-W27" for a YYYY-MM-DD string.
-// Entries with no start date are stored under "unscheduled".
 function isoWeekKey(dateStr) {
   if (!dateStr) return 'unscheduled';
-  const d = new Date(dateStr + 'T12:00:00Z'); // noon UTC avoids DST edge cases
+  const d = new Date(dateStr + 'T12:00:00Z');
   if (isNaN(d.getTime())) return 'unscheduled';
-  // ISO week: shift to the Thursday of the week, then compute week number
-  const thu = new Date(d);
-  thu.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-  const yearStart = new Date(Date.UTC(thu.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(((thu - yearStart) / 86400000 + 1) / 7);
-  return thu.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+  return d.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
 }
 
-// One-time migration: reads old A1 JSON blob, rewrites sheet in the new format.
-// Returns the full entries array so the caller can return it immediately.
-// Safe: if the write fails the sheet is restored to its original state.
-function _migrateSchedule(sheet, oldJson) {
-  // Parse — if A1 wasn't valid JSON, treat as empty but do NOT clear the sheet
-  let entries;
-  try { entries = JSON.parse(oldJson); } catch(e) { entries = null; }
-  if (!Array.isArray(entries)) {
-    Logger.log('_migrateSchedule: A1 was not a JSON array — skipping migration');
+// Stops with an error if anything can't be read, so a damaged row is never
+// mistaken for an empty calendar and then saved over.
+function readSchedule() {
+  const sheet = getTab('Schedule');
+  const a1 = String(sheet.getRange(1, 1).getValue() || '').trim();
+  if (!a1) {
+    if (sheet.getLastRow() > 1) throw new Error('Schedule sheet is damaged (A1 is empty)');
     return [];
   }
-
-  const weeks = {};
-  entries.forEach(function(e) {
-    const key = isoWeekKey(e.start);
-    if (!weeks[key]) weeks[key] = [];
-    weeks[key].push(e);
-  });
-
-  const rows = Object.keys(weeks).sort().map(function(key) {
-    return [key, JSON.stringify(weeks[key])];
-  });
-
-  // Write week rows FIRST (A1 still holds old JSON), then overwrite A1 with
-  // the sentinel — so if setValues throws, A1 is untouched and migration
-  // retries cleanly on the next load.
-  if (rows.length > 0) sheet.getRange(2, 1, rows.length, 2).setValues(rows);
-  sheet.getRange(1, 1).setValue('SCHEDULE_V2'); // commit point
-
-  Logger.log('Schedule migrated: ' + entries.length + ' entries → ' + rows.length + ' week rows');
+  let entries = [];
+  if (a1 !== 'SCHEDULE_V2') {
+    entries = JSON.parse(a1); // oldest format: everything in A1
+  } else if (sheet.getLastRow() > 1) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues().forEach(function(row) {
+      const json = String(row[1] || '').trim();
+      if (!json) return;
+      try { entries = entries.concat(JSON.parse(json)); }
+      catch (e) { throw new Error('Schedule sheet is damaged (week ' + row[0] + ')'); }
+    });
+  }
+  if (!Array.isArray(entries)) throw new Error('Schedule sheet is damaged');
   return entries;
 }
 
-function getSchedule() {
-  try {
-    const sheet = getScheduleSheet();
-    const a1 = String(sheet.getRange(1, 1).getValue() || '').trim();
-    if (!a1) return { entries: [] };
-
-    // Old format — A1 holds the raw JSON array; migrate on the way out
-    if (a1 !== 'SCHEDULE_V2') {
-      return { entries: _migrateSchedule(sheet, a1) };
-    }
-
-    // New format — read all week rows (row 2 onwards)
-    const lastRow = sheet.getLastRow();
-    if (lastRow < 2) return { entries: [] };
-
-    const rows = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
-    const entries = [];
-    rows.forEach(function(row) {
-      const json = String(row[1] || '').trim();
-      if (!json) return;
-      try {
-        const week = JSON.parse(json);
-        if (Array.isArray(week)) week.forEach(function(e) { entries.push(e); });
-      } catch(e) {
-        Logger.log('getSchedule: bad row for week ' + row[0] + ': ' + e);
-      }
+function writeSchedule(entries) {
+  const sheet = getTab('Schedule');
+  const weeks = {};
+  entries.forEach(function(e) { const k = isoWeekKey(e.start); (weeks[k] = weeks[k] || []).push(e); });
+  const rows = [['SCHEDULE_V2', '']];
+  Object.keys(weeks).sort().forEach(function(k) {
+    let chunk = [], size = 2;
+    weeks[k].forEach(function(e) {
+      const n = JSON.stringify(e).length + 1;
+      if (chunk.length && size + n > 45000) { rows.push([k, JSON.stringify(chunk)]); chunk = []; size = 2; }
+      chunk.push(e); size += n;
     });
-
-    return { entries: entries };
-  } catch (err) {
-    Logger.log('getSchedule error: ' + err.toString());
-    return { entries: [] };
-  }
+    rows.push([k, JSON.stringify(chunk)]);
+  });
+  while (rows.length < sheet.getLastRow()) rows.push(['', '']); // blank out old rows in the same write
+  sheet.getRange(1, 1, rows.length, 2).setValues(rows);
 }
 
-function saveSchedule(entries) {
-  try {
-    const sheet = getScheduleSheet();
-    if (!Array.isArray(entries)) entries = [];
-
-    // Group by ISO week
-    const weeks = {};
-    entries.forEach(function(e) {
-      const key = isoWeekKey(e.start);
-      if (!weeks[key]) weeks[key] = [];
-      weeks[key].push(e);
-    });
-
-    const rows = Object.keys(weeks).sort().map(function(key) {
-      return [key, JSON.stringify(weeks[key])];
-    });
-
-    // Write week rows to rows 2+ FIRST — A1 is untouched until this succeeds.
-    // Sentinel written last is the commit point; a failure before it leaves
-    // A1 intact so the next load can retry or fall back to old-format migration.
-    if (rows.length > 0) sheet.getRange(2, 1, rows.length, 2).setValues(rows);
-    sheet.getRange(1, 1).setValue('SCHEDULE_V2'); // commit point
-
-    // Clear any surplus rows left over from a previous save with more weeks.
-    const lastRow = sheet.getLastRow();
-    const firstSurplus = rows.length + 2; // row 1 = sentinel, rows 2..N = data
-    if (lastRow >= firstSurplus) {
-      sheet.getRange(firstSurplus, 1, lastRow - firstSurplus + 1, 2).clearContent();
+// Takes only what changed on that device and returns the full, current schedule
+function syncSchedule(upserts, deletes) {
+  upserts = Array.isArray(upserts) ? upserts : [];
+  deletes = Array.isArray(deletes) ? deletes : [];
+  const change = {}, gone = {};
+  upserts.forEach(function(e) { if (e && e.id && !e.isPlaceholder) change[e.id] = e; });
+  deletes.forEach(function(id) { gone[id] = 1; });
+  const seen = {}, out = [];
+  readSchedule().forEach(function(e) {
+    if (e.isPlaceholder || gone[e.id]) {
+      if (!change[e.id]) return;
     }
-
-    return { success: true };
-  } catch (err) {
-    Logger.log('saveSchedule error: ' + err.toString());
-    return { error: err.toString() };
-  }
+    if (change[e.id]) {
+      if (!seen[e.id]) out.push(change[e.id]);
+      seen[e.id] = 1;
+    } else out.push(e);
+  });
+  Object.keys(change).forEach(function(id) { if (!seen[id]) out.push(change[id]); });
+  writeSchedule(out);
+  return { entries: out };
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-//  CONTRACTORS — stored as a JSON blob
+//  CONTRACTORS — sheet 'Contractors': A2 = added contractors,
+//  A3 = names and phone numbers for the built-in ones
 // ════════════════════════════════════════════════════════════════════════════
-
-function getContractorsSheet() {
-  const ss = getSpreadsheet();
-  let sheet = ss.getSheetByName('Contractors');
-  if (!sheet) {
-    sheet = ss.insertSheet('Contractors');
-    sheet.getRange(1, 1).setValue('contractors_json');
-  }
-  return sheet;
-}
 
 function getContractors() {
+  const sheet = getTab('Contractors');
+  const list = String(sheet.getRange(2, 1).getValue() || '').trim();
+  const names = String(sheet.getRange(3, 1).getValue() || '').trim();
+  const extra = names ? JSON.parse(names) : { labels: {}, phones: SEED_PHONES };
+  return { contractors: list ? JSON.parse(list) : [], labels: extra.labels || {}, phones: extra.phones || {}, stored: !!names };
+}
+
+function saveContractors(b) {
+  if (!Array.isArray(b.contractors)) throw new Error('Missing contractors');
+  const sheet = getTab('Contractors');
+  sheet.getRange(1, 1, 3, 1).setValues([
+    ['contractors_json'], [JSON.stringify(b.contractors)],
+    [JSON.stringify({ labels: b.labels || {}, phones: b.phones || {} })]
+  ]);
+  return { success: true };
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  PRIVATE LINKS — sheet 'Links': type | key | code | created
+//  To switch a link off, delete its row, or use "New link" in the portal.
+// ════════════════════════════════════════════════════════════════════════════
+
+const NOT_CONTRACTORS = ['notes', 'client-actions', 'invoices', 'todo', 'coupon', 'colorder'];
+
+function linkRows() {
+  const sheet = getTab('Links');
+  return sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();
+}
+function removeLinks(type, key) {
+  const rows = linkRows(), sheet = getTab('Links');
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (rows[i][0] === type && String(rows[i][1]) === String(key)) sheet.deleteRow(i + 2);
+  }
+}
+function getLink(type, key, fresh) {
+  if ((type !== 'client' && type !== 'contractor') || !key) throw new Error('Unknown link');
+  if (type === 'client' && !getJobs().some(function(j) { return j.id === key; })) throw new Error('Save the job first');
+  if (type === 'contractor' && NOT_CONTRACTORS.indexOf(key) > -1) throw new Error('Unknown contractor');
+  const found = linkRows().find(function(r) { return r[0] === type && String(r[1]) === String(key); });
+  if (found && !fresh) return { code: String(found[2]) };
+  removeLinks(type, key);
+  const sheet = getTab('Links');
+  if (sheet.getLastRow() < 1) sheet.getRange(1, 1, 1, 4).setValues([['type', 'key', 'code', 'created']]);
+  // Starts with a letter so Sheets always keeps it as text
+  const code = 'k' + Utilities.getUuid().replace(/-/g, '');
+  const range = sheet.getRange(sheet.getLastRow() + 1, 1, 1, 4);
+  range.setNumberFormat('@');
+  range.setValues([[type, key, code, todayStr()]]);
+  return { code: code };
+}
+function linkKey(type, code) {
+  code = String(code || '');
+  if (!/^k[0-9a-f]{32}$/.test(code)) return null;
+  const r = linkRows().find(function(x) { return x[0] === type && sameText(x[2], code); });
+  return r ? String(r[1]) : null;
+}
+const BAD_LINK = { error: 'This link is no longer active', badLink: true };
+
+// ─── Customer ───
+
+function clientJob(code) {
+  const id = linkKey('client', code);
+  return id ? getJobs().find(function(j) { return j.id === id; }) : null;
+}
+
+function clientView(code) {
+  const job = clientJob(code);
+  if (!job) return BAD_LINK;
+  const mine = readSchedule().filter(function(e) { return e.jobId === job.id && !e.isPlaceholder && e.start; });
+  const c = getContractors();
+  const work = mine.filter(function(e) { return NOT_CONTRACTORS.indexOf(e.col) < 0; });
+  const used = {};
+  work.forEach(function(e) { used[e.col] = 1; });
+  const labels = {};
+  Object.keys(c.labels).forEach(function(k) { if (used[k]) labels[k] = c.labels[k]; });
+  let pay = null;
+  if (job.paymentLinks) {
+    const p = JSON.parse(job.paymentLinks) || {};
+    pay = { mode: p.mode, links: p.links, invoiceDates: p.invoiceDates, extraLinks: p.extraLinks,
+            extraDates: p.extraDates, paid: p.paid || [], extraPaid: p.extraPaid || [] };
+    if (job.depositReceived === 'true') pay.paid[0] = true;
+  }
+  return {
+    job: { name: job.name, client: job.client, address: job.address, value: job.value },
+    // Tile text is left out on purpose: it is your working note, not the customer's
+    entries: work.map(function(e) { return { col: e.col, start: e.start, end: e.end || e.start, confirmed: !!e.confirmed }; }),
+    custom: c.contractors.filter(function(x) { return used[x.id]; })
+      .map(function(x) { return { id: x.id, label: x.label, bg: x.bg, text: x.text }; }),
+    labels: labels,
+    extras: parseList(job.extras).map(function(x) {
+      return { id: x.id, desc: x.desc || x.description || '', value: x.value || '', ts: x.ts || 0,
+               customerApprovedAt: x.customerApprovedAt || 0, approvedValue: x.approvedValue };
+    }),
+    paymentLinks: pay,
+    clientActions: mine.filter(function(e) { return e.col === 'client-actions' && e.text; })
+      .map(function(e) { return { text: e.text, start: e.start, end: e.end || e.start }; })
+      .sort(function(a, b) { return a.start < b.start ? -1 : 1; }),
+    messages: parseList(job.clientNotes).map(function(n) { return { text: n.text || '', ts: n.ts || 0 }; }),
+    generated: todayStr()
+  };
+}
+
+function clientNote(code, text) {
+  text = String(text || '').trim().slice(0, 2000);
+  if (!text) return { error: 'Message is empty' };
+  return write(function() {
+    const job = clientJob(code);
+    if (!job) return BAD_LINK;
+    const notes = parseList(job.clientNotes);
+    const dayAgo = Date.now() - 86400000;
+    if (notes.filter(function(n) { return n.ts > dayAgo; }).length >= 20) {
+      return { error: 'That\'s a lot of messages for one day — please give us a call' };
+    }
+    const note = { id: Utilities.getUuid(), text: text, ts: Date.now(), read: false };
+    notes.push(note);
+    saveField(job.id, 'clientNotes', notes);
+    return { success: true, ts: note.ts };
+  });
+}
+
+function clientApprove(code, extraId, value) {
+  return write(function() {
+    const job = clientJob(code);
+    if (!job) return BAD_LINK;
+    const extras = parseList(job.extras);
+    const x = extras.find(function(e) { return String(e.id) === String(extraId); });
+    if (!x) return { error: 'That extra has been removed — please refresh the page' };
+    // They must be approving the price that is on file now
+    if (String(x.value || '') !== String(value || '')) return { error: 'The price has changed — please refresh the page' };
+    x.customerApprovedAt = Date.now();
+    x.approvedValue = x.value || '';
+    saveField(job.id, 'extras', extras);
+    return { success: true, ts: x.customerApprovedAt };
+  });
+}
+
+function saveField(id, col, list) {
+  const sheet = getJobsSheet(), heads = jobHeaders(sheet, true), c = {};
+  c[col] = JSON.stringify(list);
+  setCells(sheet, heads, jobRow(sheet, heads, id), c);
+}
+
+// ─── Contractor ───
+
+function addDays(ds, n) {
+  const d = new Date(ds + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+function contractorView(code) {
+  const key = linkKey('contractor', code);
+  if (!key) return BAD_LINK;
+  const c = getContractors();
+  const custom = c.contractors.find(function(x) { return x.id === key; });
+  if (key.indexOf('custom_') === 0 && !custom) return BAD_LINK; // contractor removed
+  const today = todayStr(), from = addDays(today, -14);
+  const jobs = {};
+  getJobs().forEach(function(j) { jobs[j.id] = j; });
+  return {
+    id: key,
+    name: custom ? custom.label : (c.labels[key] || ''),
+    entries: readSchedule().filter(function(e) {
+      return e.col === key && !e.isPlaceholder && e.start && (e.end || e.start) >= from;
+    }).sort(function(a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; }).map(function(e) {
+      const j = e.jobId ? jobs[e.jobId] : null, end = e.end || e.start;
+      const now = today >= addDays(e.start, -KEYCODE_DAYS_BEFORE) && today <= end;
+      return {
+        start: e.start, end: end, text: e.text || '', confirmed: !!e.confirmed,
+        job: j ? { name: j.name, address: j.address, notes: j.contractorNotes,
+                   keyCode: now ? j.keyCode : '', keyLater: !!j.keyCode && !now && today < e.start } : null
+      };
+    })
+  };
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  BACKUPS — before the first change each day, copies the data tabs into a
+//  separate private spreadsheet called "Dovetail portal backups".
+// ════════════════════════════════════════════════════════════════════════════
+
+function dailyBackup() {
+  const today = todayStr();
+  if (props().getProperty('backup_date') === today) return;
   try {
-    const sheet = getContractorsSheet();
-    const raw   = String(sheet.getRange(2, 1).getValue() || '').trim();
-    if (raw) {
-      const contractors = JSON.parse(raw);
-      return { contractors: Array.isArray(contractors) ? contractors : [] };
-    }
-    return { contractors: [] };
+    runBackup(today);
+    props().setProperty('backup_date', today);
+    props().deleteProperty('backup_error');
   } catch (err) {
-    Logger.log('getContractors error: ' + err.toString());
-    return { contractors: [] };
+    // Don't stop work being saved; the portal shows a warning instead
+    Logger.log('Backup failed: ' + err);
+    props().setProperty('backup_error', String(err).slice(0, 300));
   }
 }
 
-function saveContractors(contractors) {
-  try {
-    const sheet = getContractorsSheet();
-    sheet.getRange(2, 1).setValue(JSON.stringify(Array.isArray(contractors) ? contractors : []));
-    return { success: true };
-  } catch (err) {
-    Logger.log('saveContractors error: ' + err.toString());
-    return { error: err.toString() };
+function runBackup(today) {
+  let id = props().getProperty('backup_sheet'), book = null;
+  if (id) { try { book = SpreadsheetApp.openById(id); } catch (e) { book = null; } }
+  if (!book) {
+    book = SpreadsheetApp.create('Dovetail portal backups');
+    props().setProperty('backup_sheet', book.getId());
   }
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  CLIENT NOTES — appended by the client portal without a full job overwrite
-// ════════════════════════════════════════════════════════════════════════════
-
-function addClientNote(jobId, note) {
-  if (!jobId || !note || !note.text) return { error: 'Missing jobId or note text' };
-  try {
-    const sheet   = getJobsSheet();
-    const lastCol = sheet.getLastColumn();
-    if (lastCol === 0) return { error: 'Empty sheet' };
-
-    const headers  = sheet.getRange(1, 1, 1, lastCol).getValues()[0]
-                       .map(v => String(v).trim().toLowerCase());
-    const idIdx    = headers.indexOf('id') + 1;
-    const notesIdx = headers.indexOf('clientnotes') + 1;
-
-    if (idIdx === 0) return { error: 'No id column' };
-
-    // Find the job row
-    const lastRow = sheet.getLastRow();
-    if (lastRow < 2) return { error: 'No data' };
-    const ids = sheet.getRange(2, idIdx, lastRow - 1, 1).getValues();
-    let targetRow = -1;
-    for (let i = 0; i < ids.length; i++) {
-      if (String(ids[i][0]).trim() === String(jobId).trim()) { targetRow = i + 2; break; }
-    }
-    if (targetRow < 0) return { error: 'Job not found' };
-
-    // Read existing notes
-    let existing = [];
-    if (notesIdx > 0) {
-      const raw = String(sheet.getRange(targetRow, notesIdx).getValue() || '').trim();
-      try { existing = raw ? JSON.parse(raw) : []; } catch(e) { existing = []; }
-      if (!Array.isArray(existing)) existing = [];
-    }
-
-    // Append new note (unread by default)
-    existing.push({ id: Utilities.getUuid(), text: note.text, ts: Date.now(), read: false });
-    const json = JSON.stringify(existing);
-
-    if (notesIdx > 0) {
-      sheet.getRange(targetRow, notesIdx).setValue(json);
-    } else {
-      // Column doesn't exist yet — ensure headers then write
-      getAndEnsureHeaders(sheet);
-      const newHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
-                           .map(v => String(v).trim().toLowerCase());
-      const newIdx = newHeaders.indexOf('clientnotes') + 1;
-      if (newIdx > 0) sheet.getRange(targetRow, newIdx).setValue(json);
-    }
-
-    return { success: true };
-  } catch (err) {
-    Logger.log('addClientNote error: ' + err.toString());
-    return { error: err.toString() };
-  }
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  EXTRA APPROVAL — client portal marks a single extra as customer-approved
-//  without a full job overwrite (mirrors addClientNote above).
-// ════════════════════════════════════════════════════════════════════════════
-
-function approveExtra(jobId, extraId, ts) {
-  if (!jobId || !extraId) return { error: 'Missing jobId or extraId' };
-  try {
-    const sheet   = getJobsSheet();
-    const lastCol = sheet.getLastColumn();
-    if (lastCol === 0) return { error: 'Empty sheet' };
-
-    const headers   = sheet.getRange(1, 1, 1, lastCol).getValues()[0]
-                         .map(v => String(v).trim().toLowerCase());
-    const idIdx     = headers.indexOf('id') + 1;
-    const extrasIdx = headers.indexOf('extras') + 1;
-
-    if (idIdx === 0) return { error: 'No id column' };
-    if (extrasIdx === 0) return { error: 'No extras column' };
-
-    const lastRow = sheet.getLastRow();
-    if (lastRow < 2) return { error: 'No data' };
-    const ids = sheet.getRange(2, idIdx, lastRow - 1, 1).getValues();
-    let targetRow = -1;
-    for (let i = 0; i < ids.length; i++) {
-      if (String(ids[i][0]).trim() === String(jobId).trim()) { targetRow = i + 2; break; }
-    }
-    if (targetRow < 0) return { error: 'Job not found' };
-
-    const raw = String(sheet.getRange(targetRow, extrasIdx).getValue() || '').trim();
-    let extras = [];
-    try { extras = raw ? JSON.parse(raw) : []; } catch(e) { extras = []; }
-    if (!Array.isArray(extras)) extras = [];
-
-    const idx = extras.findIndex(x => String(x.id) === String(extraId));
-    if (idx === -1) return { error: 'Extra not found' };
-
-    extras[idx].customerApprovedAt = ts || Date.now();
-    sheet.getRange(targetRow, extrasIdx).setValue(JSON.stringify(extras));
-
-    return { success: true };
-  } catch (err) {
-    Logger.log('approveExtra error: ' + err.toString());
-    return { error: err.toString() };
-  }
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  AUTH — passcode stored in Script Properties, never in source code
-//  To set/change: Apps Script editor → Project Settings → Script Properties
-//                 Add property  PASSCODE         (Tom's passcode)
-//                 Add property  PASSCODE_FRASER  (Fraser's passcode)
-// ════════════════════════════════════════════════════════════════════════════
-
-function validatePasscode(entered) {
-  const props  = PropertiesService.getScriptProperties();
-  const tom    = props.getProperty('PASSCODE');
-  const fraser = props.getProperty('PASSCODE_FRASER');
-  if (!tom) return { error: 'Passcode not configured — set PASSCODE in Script Properties.' };
-  const e = (entered || '').trim();
-  if (e === tom.trim())               return { valid: true, user: 'tom' };
-  if (fraser && e === fraser.trim())  return { valid: true, user: 'fraser' };
-  return { valid: false };
-}
-
-// Run this once from the Apps Script editor (▶ Run) to check what's stored
-function checkPasscode() {
-  const stored = PropertiesService.getScriptProperties().getProperty('PASSCODE');
-  Logger.log('Stored PASSCODE: [' + stored + ']');
-  Logger.log('Length: ' + (stored != null ? stored.length : 'NOT SET'));
-}
-
-// Run once from editor to get the spreadsheet ID — paste result back to Claude
-function getSpreadsheetId() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  Logger.log('Spreadsheet ID: ' + ss.getId());
-  Logger.log('Spreadsheet name: ' + ss.getName());
-  Logger.log('Sheets: ' + ss.getSheets().map(s => s.getName()).join(', '));
-  Logger.log('Jobs row count: ' + (ss.getSheetByName('Jobs') || ss.getSheets()[0]).getLastRow());
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  DIAGNOSTICS — run this from the Apps Script editor to check sheet state
-// ════════════════════════════════════════════════════════════════════════════
-
-function runDiagnostics() {
-  const ss     = SpreadsheetApp.getActiveSpreadsheet();
-  const sheets = ss.getSheets().map(s => s.getName());
-  Logger.log('Sheets in workbook: ' + sheets.join(', '));
-
-  const jobSheet = getJobsSheet();
-  Logger.log('Jobs sheet name: ' + (jobSheet ? jobSheet.getName() : 'NOT FOUND'));
-
-  if (jobSheet && jobSheet.getLastRow() > 0) {
-    const headers = jobSheet.getRange(1, 1, 1, jobSheet.getLastColumn()).getValues()[0];
-    Logger.log('Jobs headers (' + headers.length + '): ' + headers.join(' | '));
-    Logger.log('Jobs data rows: ' + (jobSheet.getLastRow() - 1));
-
-    const missing = JOB_COLS.filter(c => !headers.map(h => String(h).toLowerCase()).includes(c.toLowerCase()));
-    if (missing.length) {
-      Logger.log('MISSING columns (will be added on next save): ' + missing.join(', '));
-    } else {
-      Logger.log('All required columns present.');
-    }
-  }
+  const ss = getSpreadsheet();
+  [getJobsSheet(), ss.getSheetByName('Schedule'), ss.getSheetByName('Contractors')].forEach(function(tab) {
+    if (!tab) return;
+    const name = tab.getName() + ' ' + today, old = book.getSheetByName(name);
+    if (old) return;
+    tab.copyTo(book).setName(name);
+  });
+  const oldest = addDays(today, -BACKUP_KEEP_DAYS);
+  book.getSheets().forEach(function(s) {
+    const m = /(\d{4}-\d{2}-\d{2})$/.exec(s.getName());
+    if ((!m || m[1] < oldest) && book.getSheets().length > 1) book.deleteSheet(s);
+  });
 }
