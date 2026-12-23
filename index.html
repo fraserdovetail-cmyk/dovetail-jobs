@@ -244,6 +244,8 @@ body{min-height:100vh;overflow-x:hidden}
 .dex-save:hover{background:var(--green-mid)}
 .dex-cancel{padding:7px 9px;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--muted);cursor:pointer;flex-shrink:0}
 .dex-cancel:hover{background:var(--surface)}
+.declined-row{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.declined-row .job-card{width:100%;opacity:0.65}
 .declined-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.12s}
 .declined-item:last-child{border-bottom:none}
 .declined-item:hover{background:var(--surface)}
@@ -1748,6 +1750,17 @@ body.bl-lock{overflow:hidden}
       </div>
       <div class="jobs-list" id="archive-jobs-list" style="display:none"></div>
     </div>
+
+    <!-- Declined section -->
+    <div id="jobs-declined-section" style="display:none">
+      <div class="archive-toggle-row">
+        <button id="declined-toggle-btn" class="archive-toggle-btn" onclick="showDeclined=!showDeclined;renderJobs()">
+          ✕ Declined
+          <span id="declined-count-badge" class="archive-count-badge">0</span>
+        </button>
+      </div>
+      <div class="jobs-list" id="declined-jobs-list" style="display:none"></div>
+    </div>
   </div>
 
   <!-- PIPELINE -->
@@ -2217,7 +2230,7 @@ const BOM_LEAD_DEFAULTS = [
 
 const API  = 'https://script.google.com/macros/s/AKfycbyw1VCKKJ3sFE53P4gfoLKgvTw_d4RK0tXXQvnRZQYPn_Wisb5-qnH9CsmtB49KP9zT/exec';
 const STAGES = ['Initial contact','Viewed job','Quote submitted','Quote approved','Deposit issued','Deposit paid','Start date approved','Work commenced','Work completed','Invoice issued','Archived'];
-let showArchived = false;
+let showArchived = false, showDeclined = false;
 const MONTHS  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const SMONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -2801,6 +2814,17 @@ function renderJobs(){
     const mq=!q||[j.name,j.client,j.ref,j.address,j.phone].some(f=>safeStr(f).toLowerCase().includes(q));
     return ms&&mq;
   }));
+  // Declined jobs: listed at the bottom, and opened up if they match a search
+  const match=j=>[j.name,j.client,j.ref,j.address,j.phone].some(f=>safeStr(f).toLowerCase().includes(q));
+  const declined=jobs.filter(j=>j.declined&&(!q||match(j)));
+  const openDeclined=declined.length>0&&(showDeclined||!!q);
+  document.getElementById('jobs-declined-section').style.display=declined.length?'block':'none';
+  document.getElementById('declined-count-badge').textContent=declined.length;
+  document.getElementById('declined-toggle-btn').classList.toggle('active',openDeclined);
+  const dl=document.getElementById('declined-jobs-list');
+  dl.style.display=openDeclined?'flex':'none';
+  dl.innerHTML=openDeclined?declined.map(j=>`<div class="declined-row">${renderJobCard(j)}<button class="btn-decline btn-decline-active" onclick="toggleDecline('${j.id}')">↩ Reinstate</button></div>`).join(''):'';
+
   const el=document.getElementById('jobs-list');
   if(!list.length){ el.innerHTML=`<div class="empty"><div class="empty-title">${jobs.length?'No matching jobs':'No jobs yet'}</div><p>${jobs.length?'Try adjusting filters':'Use the quick capture bar above to log an enquiry'}</p></div>`; }
   else { el.innerHTML=list.map(j=>renderJobCard(j)).join(''); }
@@ -3362,6 +3386,7 @@ async function deleteJob(id){
 async function toggleDecline(id){
   const idx=jobs.findIndex(x=>x.id===id); if(idx<0) return;
   const job={...jobs[idx]};
+  if(!job.declined&&!confirm('Mark "'+(job.name||job.client||'this job')+'" as declined?\n\nIt moves off the Jobs list and dashboard. You can bring it back from Declined at the bottom of the Jobs page.')) return;
   job.declined=!job.declined;
   job.updated=String(Date.now());
   jobs[idx]=job;
@@ -5238,7 +5263,7 @@ function schedBuildJobOptions(){
   jobs.filter(j=>j.stage<9).forEach(j=>{
     const o=document.createElement('option');
     o.value=j.id;
-    o.textContent=(j.ref?j.ref+' · ':'')+((j.name||'Untitled'))+(j.client?' ('+j.client+')':'')+(j.startDate?' · Start:'+j.startDate:'');
+    o.textContent=(j.ref?j.ref+' · ':'')+((j.name||'Untitled'))+(j.client?' ('+j.client+')':'')+(j.startDate?' · Start:'+j.startDate:'')+(j.declined?' — DECLINED':'');
     sel.appendChild(o);
   });
 }
