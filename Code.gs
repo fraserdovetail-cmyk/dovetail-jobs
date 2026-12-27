@@ -38,7 +38,7 @@ const PUBLIC_ACTIONS = {
   login:          function(b) { return login(b.passcode, b.device); },
   clientView:     function(b) { return clientView(b.link, b.access); },
   clientLogin:    function(b) { return clientLogin(b.link, b.pin); },
-  clientNote:     function(b) { return clientNote(b.link, b.access, b.text); },
+  clientDone:     function(b) { return clientDone(b.link, b.access, b.id, b.done); },
   clientApprove:  function(b) { return clientApprove(b.link, b.access, b.extraId, b.value); },
   contractorView: function(b) { return contractorView(b.link); }
 };
@@ -171,12 +171,12 @@ const JOB_COLS = [
   'startDate', 'startTime', 'prestartDate', 'prestartTime', 'durationNum', 'durationUnit',
   'notes', 'stage', 'declined', 'created', 'updated', 'gcalAdded', 'depositReceived',
   'activityLog', 'siteLog', 'promptHistory', 'bom', 'bomFilename', 'extras', 'paymentLinks',
-  'keyCode', 'contractorNotes', 'clientNotes', 'bomDropboxUrl'
+  'keyCode', 'contractorNotes', 'clientNotes', 'bomDropboxUrl', 'whatsappLink'
 ];
 // Stored as plain text, so Sheets can't drop a leading 0 or run text as a formula
 const TEXT_COLS = ['id', 'ref', 'name', 'client', 'phone', 'email', 'address', 'startTime', 'prestartTime',
   'notes', 'activityLog', 'siteLog', 'promptHistory', 'bom', 'bomFilename', 'extras', 'paymentLinks',
-  'keyCode', 'contractorNotes', 'clientNotes', 'bomDropboxUrl'];
+  'keyCode', 'contractorNotes', 'clientNotes', 'bomDropboxUrl', 'whatsappLink'];
 // Lists merged item by item, with what identifies an item
 const LIST_COLS = { activityLog: 'ts', siteLog: 'ts', extras: 'id', clientNotes: 'id' };
 
@@ -395,6 +395,8 @@ function syncSchedule(upserts, deletes) {
       if (!change[e.id]) return;
     }
     if (change[e.id]) {
+      // Only the client ticks their actions, so an older copy can't untick one
+      if (e.clientDoneAt) change[e.id].clientDoneAt = e.clientDoneAt; else delete change[e.id].clientDoneAt;
       if (!seen[e.id]) out.push(change[e.id]);
       seen[e.id] = 1;
     } else out.push(e);
@@ -539,10 +541,11 @@ function clientView(code, access) {
     const p = JSON.parse(job.paymentLinks) || {};
     pay = { mode: p.mode, links: p.links, invoiceDates: p.invoiceDates, extraLinks: p.extraLinks,
             extraDates: p.extraDates, paid: p.paid || [], extraPaid: p.extraPaid || [] };
-    if (job.depositReceived === 'true') pay.paid[0] = true;
+    if (job.depositReceived === 'true' || Number(job.stage) >= 5) pay.paid[0] = true; // stage 5 = Deposit paid
   }
   return {
-    job: { name: job.name, client: job.client, address: job.address, value: job.value },
+    job: { name: job.name, client: job.client, address: job.address, value: job.value, stage: Number(job.stage) || 0,
+           whatsapp: /^https:\/\/chat\.whatsapp\.com\/[\w\/-]+(\?[\w=&%.-]*)?$/.test(job.whatsappLink) ? job.whatsappLink : '' },
     // Tile text is shown to the customer as the outline of the work planned.
     // Private notes belong in Notes/Orders, which is never sent.
     entries: work.map(function(e) { return { col: e.col, start: e.start, end: e.end || e.start, confirmed: !!e.confirmed, text: e.text || '' }; }),
@@ -551,34 +554,30 @@ function clientView(code, access) {
     labels: labels,
     extras: parseList(job.extras).map(function(x) {
       return { id: x.id, desc: x.desc || x.description || '', value: x.value || '', ts: x.ts || 0,
+               agreed: x.status === 'approved' || x.status === 'invoiced',
                customerApprovedAt: x.customerApprovedAt || 0, approvedValue: x.approvedValue };
     }),
     paymentLinks: pay,
     clientActions: mine.filter(function(e) { return e.col === 'client-actions' && e.text; })
-      .map(function(e) { return { text: e.text, start: e.start, end: e.end || e.start }; })
+      .map(function(e) { return { id: e.id, text: e.text, start: e.start, end: e.end || e.start, doneAt: e.clientDoneAt || 0 }; })
       .sort(function(a, b) { return a.start < b.start ? -1 : 1; }),
-    messages: parseList(job.clientNotes).map(function(n) { return { text: n.text || '', ts: n.ts || 0 }; }),
     generated: todayStr()
   };
 }
 
-function clientNote(code, access, text) {
-  text = String(text || '').trim().slice(0, 2000);
-  if (!text) return { error: 'Message is empty' };
+// The client ticks (or unticks) something on their "Action required" list
+function clientDone(code, access, id, done) {
   const first = clientJob(code, access);
   if (first.fail) return first.fail;
   return write(function() {
-    const who = clientJob(code, access), job = who.job;
-    if (!job) return who.fail;
-    const notes = parseList(job.clientNotes);
-    const dayAgo = Date.now() - 86400000;
-    if (notes.filter(function(n) { return n.ts > dayAgo; }).length >= 20) {
-      return { error: 'That\'s a lot of messages for one day — please give us a call' };
-    }
-    const note = { id: Utilities.getUuid(), text: text, ts: Date.now(), read: false };
-    notes.push(note);
-    saveField(job.id, 'clientNotes', notes);
-    return { success: true, ts: note.ts };
+    const who = clientJob(code, access);
+    if (!who.job) return who.fail;
+    const entries = readSchedule();
+    const e = entries.find(function(x) { return x.id === id && x.jobId === who.job.id && x.col === 'client-actions'; });
+    if (!e) return { error: 'That item has been removed. Please refresh the page.' };
+    if (done) e.clientDoneAt = Date.now(); else delete e.clientDoneAt;
+    writeSchedule(entries);
+    return { success: true, doneAt: e.clientDoneAt || 0 };
   });
 }
 
@@ -595,6 +594,7 @@ function clientApprove(code, access, extraId, value) {
     if (String(x.value || '') !== String(value || '')) return { error: 'The price has changed — please refresh the page' };
     x.customerApprovedAt = Date.now();
     x.approvedValue = x.value || '';
+    if (!x.status || x.status === 'pending') x.status = 'approved';
     saveField(job.id, 'extras', extras);
     return { success: true, ts: x.customerApprovedAt };
   });

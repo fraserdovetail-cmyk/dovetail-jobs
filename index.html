@@ -869,7 +869,7 @@ button.cv-day[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--sage)}
 }
 @media print{
   .cv-month,.cv-plan-row,.cv-extra-row,.cv-pmt-row,.cv-actions{break-inside:avoid}
-  .cv-hint,.cv-earlier,#cv-notes-form{display:none}
+  .cv-hint,.cv-earlier,.cv-wa,.cv-action-btn,.cv-ask{display:none}
 }
 .cv-chip-tick{flex-shrink:0;font-style:normal}
 .cv-footer{margin-top:20px;padding:14px;border-top:1px solid var(--border);
@@ -1491,32 +1491,33 @@ body.bl-lock{overflow:hidden}
 .cn-empty{font-size:13px;color:var(--hint);font-style:italic;padding:4px 0}
 
 /* ── CLIENT PORTAL: submit note ── */
-.cv-notes{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-top:16px}
-.cv-notes-title{font-size:11px;font-weight:700;color:var(--sage-dark);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.cv-notes-ta{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:'Inter',sans-serif;color:var(--text);background:var(--surface);outline:none;resize:vertical;min-height:80px;line-height:1.5;transition:border-color 0.15s;box-sizing:border-box}
-.cv-notes-ta:focus{border-color:var(--sage)}
-.cv-notes-btn{margin-top:8px;padding:10px 20px;background:var(--sage);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:background 0.12s}
-.cv-notes-btn:hover{background:var(--sage-dark)}
-.cv-notes-btn:disabled{opacity:0.5;cursor:default}
-.cv-notes-sent{font-size:13px;color:var(--sage-dark);background:var(--sage-light);border:1px solid var(--green-border);border-radius:var(--radius-sm);padding:10px 14px;margin-top:8px}
-.cv-msg-history{margin-bottom:12px}
-.cv-msg-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px}
-.cv-msg-item:last-child{margin-bottom:0}
-.cv-msg-text{font-size:14px;color:var(--text);line-height:1.5;white-space:pre-wrap}
-.cv-msg-ts{font-size:11px;color:var(--hint);margin-top:4px}
-.cv-msg-divider{border:none;border-top:1px solid var(--border);margin:14px 0 12px}
 
 /* ── CLIENT PORTAL: customer actions ── */
-.cv-actions{background:var(--amber-light);border:1px solid var(--amber-border);border-radius:var(--radius);padding:16px 18px;margin-top:16px}
-.cv-actions-title{font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--amber-border)}
-/* ── CLIENT PORTAL: invoice calendar badge ── */
+.cv-summary{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+.cv-summary dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px 14px;font-size:14px;line-height:1.45}
+.cv-summary dt{color:var(--muted)}
+.cv-summary dd{font-weight:600;color:var(--charcoal);margin:0}
+@media(max-width:600px){.cv-summary dl{grid-template-columns:96px minmax(0,1fr)}}
+.cv-sum-sub{font-weight:400;color:var(--muted)}
+.cv-wa{display:inline-block;margin-top:14px;padding:11px 18px;background:#17733F;color:#fff;border-radius:var(--radius-sm);font-size:14px;font-weight:600;text-decoration:none}
+.cv-wa:hover{background:#115A31}
+.cv-ask{font-size:13px;color:var(--muted);margin-top:12px}
+.cv-ask a{color:#17733F;font-weight:600}
+.cv-actions{background:var(--amber-light);border:1px solid var(--amber-border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+.cv-actions.cv-actions-clear{background:var(--white);border-color:var(--border)}
+.cv-actions-title{font-size:15px;font-weight:700;color:var(--charcoal);margin-bottom:4px}
+.cv-soon{color:var(--red) !important;font-weight:600}
+.cv-action-btn{flex-shrink:0;padding:9px 14px;background:var(--white);color:var(--charcoal);border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
+.cv-action-btn:hover{background:var(--surface)}
+.cv-action-btn:disabled{opacity:0.5}
+.cv-done summary{font-size:13px;color:var(--muted);cursor:pointer;padding:10px 0 4px}
+.cv-done .cv-action-text{font-weight:400;color:var(--muted)}
 .cv-inv-badge{display:block;margin-top:2px;background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;border-radius:3px;font-size:9px;font-weight:700;padding:1px 4px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cv-action-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(245,158,11,0.25)}
+.cv-action-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(245,158,11,0.25)}
 .cv-action-row:last-child{border-bottom:none}
-.cv-action-icon{font-size:15px;flex-shrink:0;margin-top:1px}
 .cv-action-body{flex:1}
-.cv-action-text{font-size:13px;color:var(--charcoal);line-height:1.4;font-weight:500}
-.cv-action-date{font-size:11px;color:var(--amber);margin-top:2px}
+.cv-action-text{font-size:14px;color:var(--charcoal);line-height:1.4;font-weight:500}
+.cv-action-date{font-size:13px;color:var(--muted);margin-top:2px}
 
 /* ── SCHEDULE: customer actions column chip ── */
 .chip-client-action{background:var(--amber-light);border:1px solid var(--amber-border);border-radius:4px;font-size:10px;font-weight:600;color:var(--amber);padding:2px 6px;display:inline-block;margin-top:2px}
@@ -1537,13 +1538,13 @@ body.bl-lock{overflow:hidden}
       <div class="cv-job-name" id="cv-job-name"></div>
       <div class="cv-job-meta" id="cv-job-meta"></div>
     </div>
+    <div id="cv-summary"></div>
+    <div id="cv-actions"></div>
     <div class="cv-legend" id="cv-legend"></div>
     <div id="cv-months"></div>
     <div id="cv-plan"></div>
     <div id="cv-extras"></div>
     <div id="cv-payments"></div>
-    <div id="cv-actions"></div>
-    <div id="cv-notes-form"></div>
     <div class="cv-footer" id="cv-footer"></div>
   </div>
 </div>
@@ -2007,6 +2008,7 @@ body.bl-lock{overflow:hidden}
         <div class="ca-btns"><button class="clm-btn clm-copy" onclick="caEmail('pin')">Email PIN</button><button class="clm-btn clm-copy" id="ca-wa" onclick="caWhatsApp()">WhatsApp PIN</button><button class="clm-btn clm-new" onclick="caCopy('pin')">Copy PIN</button></div>
       </div>
       <div class="ca-note" id="ca-email"></div>
+      <div class="ca-note" id="ca-group"></div>
     </div>
     <div class="clm-ft">
       <button class="clm-btn clm-new" onclick="caReset()">New link &amp; PIN</button>
@@ -2570,6 +2572,7 @@ function parseJob(raw){
     contractorNotes:safeStr(j.contractorNotes||j.contractornotes||''),
     bomFilename:safeStr(j.bomFilename||j.bomfilename||''),
     bomDropboxUrl:safeStr(j.bomDropboxUrl||j.bomdropboxurl||''),
+    whatsappLink:safeStr(j.whatsappLink),
     clientNotes:(()=>{ try{ const v=j.clientNotes||j.clientnotes; if(!v||v==='') return []; return typeof v==='string'?JSON.parse(v):v; }catch(e){return [];} })(),
   };
 }
@@ -2579,7 +2582,7 @@ const JOB_LISTS={activityLog:'ts',siteLog:'ts',extras:'id',clientNotes:'id'};
 function jobPayload(j){
   const o={};
   ['ref','name','client','phone','email','address','value','startDate','startTime','prestartDate','prestartTime',
-   'durationNum','durationUnit','notes','stage','created','updated','keyCode','contractorNotes','bomFilename','bomDropboxUrl']
+   'durationNum','durationUnit','notes','stage','created','updated','keyCode','contractorNotes','bomFilename','bomDropboxUrl','whatsappLink']
     .forEach(k=>{ o[k]=safeStr(j[k]); });
   ['declined','gcalAdded','depositReceived'].forEach(k=>{ o[k]=String(safeBool(j[k])); });
   ['activityLog','siteLog','promptHistory','extras','clientNotes'].forEach(k=>{ o[k]=JSON.stringify(j[k]||[]); });
@@ -3028,7 +3031,7 @@ function openJob(id){
       </div>
       <div class="fg">
         <div class="fgroup"><label class="flabel">Email</label><input class="finput" id="f-email" type="email" value="${esc(d.email)}" placeholder="client@email.com"/></div>
-        <div class="fgroup"></div>
+        <div class="fgroup"><label class="flabel">WhatsApp group link</label><input class="finput" id="f-whatsapp" type="url" value="${esc(d.whatsappLink||'')}" placeholder="https://chat.whatsapp.com/…"/></div>
       </div>
     </div>
 
@@ -3368,7 +3371,14 @@ function setDurUnit(u){
 function setStage(i){ currentStage=i; document.getElementById('stepper').innerHTML=buildStepper(i,_currentJobLog); }
 
 async function saveJob(id,isNew){
-  if(saving) return; saving=true;
+  if(saving) return;
+  const wa=document.getElementById('f-whatsapp'), waLink=wa?wa.value.trim():'';
+  if(waLink&&!/^https:\/\/chat\.whatsapp\.com\/[\w\/-]+(\?[\w=&%.-]*)?$/.test(waLink)){
+    showToast('That isn\'t a WhatsApp group link: it should start https://chat.whatsapp.com/');
+    wa.focus();
+    return;
+  }
+  saving=true;
   const btn=document.getElementById('save-btn'); btn.disabled=true; btn.textContent='Saving…';
   const existing=jobs.find(x=>x.id===id)||{};
   const opened=(isNew!=='true'&&_openJob&&_openJob.id===id)?_openJob:null;
@@ -3392,6 +3402,7 @@ async function saveJob(id,isNew){
     client:field('client','f-client'),
     phone:field('phone','f-phone'),
     email:field('email','f-email'),
+    whatsappLink:field('whatsappLink','f-whatsapp').trim(),
     address:field('address','f-addr'),
     value:field('value','f-value'),
     notes:field('notes','f-notes'),
@@ -3433,7 +3444,7 @@ async function duplicateJob(id){
     name:(orig.name?orig.name+' (copy)':'Copy'),
     stage:0,gcalAdded:false,depositReceived:false,declined:false,
     activityLog:[{stage:0,stageName:STAGES[0],ts:Date.now()}],
-    siteLog:[],extras:[],promptHistory:[],clientNotes:[],paymentLinks:null,
+    siteLog:[],extras:[],promptHistory:[],clientNotes:[],paymentLinks:null,whatsappLink:'',
     created:String(Date.now()),updated:String(Date.now())
   };
   jobs.push(dup); closeModal(); renderAll();
@@ -4777,6 +4788,10 @@ function schedEntriesFor(col,ds){
 }
 
 function schedChipLines(e){
+  const l=schedChipText(e);
+  return e.clientDoneAt?{...l,line1:'✓ DONE · '+l.line1}:l;
+}
+function schedChipText(e){
   // Returns {line1: surname/title, line2: note/order text or job name}
   const isNote = e.col==='notes' || e.type==='note';
   if(e.jobId){
@@ -5474,6 +5489,7 @@ function peekHtml(e){
   if(job&&job.address) meta.push(job.address);
   let status='';
   if(e.virtual) status='From payment links';
+  else if(e.clientDoneAt) status='✓ Client marked this done '+fmtExtraTs(e.clientDoneAt);
   else if(e.isPlaceholder) status='Added from the job start date';
   else if(e.col!=='tom'&&e.col!=='fraser'&&e.col!=='notes'&&e.type!=='note') status=e.confirmed?'✓ Dates confirmed':'Dates not confirmed';
   const text=(e.virtual?'£ ':'')+(e.text||'');
@@ -6072,6 +6088,15 @@ function checkReminders(){
     if(j.stage>=4 && !j.depositReceived)
       items.push({type:'deposit', icon:'💷', title:'Deposit pending',    sub:name, jobId:j.id});
   });
+  // What clients have done on their page in the last 7 days
+  const since=Date.now()-7*86400000;
+  jobs.forEach(j=>{
+    const name=esc(j.name||j.client||'Untitled');
+    (Array.isArray(j.extras)?j.extras:[]).filter(e=>e.customerApprovedAt>since).forEach(e=>
+      items.unshift({type:'approved_'+e.id, icon:'✅', title:'Client approved an extra', sub:`${name}: ${esc(e.desc||'')}${e.approvedValue?' ('+fmtMoney(e.approvedValue)+')':''}`, jobId:j.id}));
+    schedEntries.filter(e=>e.jobId===j.id&&e.clientDoneAt>since).forEach(e=>
+      items.unshift({type:'done_'+e.id, icon:'✅', title:'Client marked done', sub:`${name}: ${esc(e.text)}`, jobId:j.id}));
+  });
   // Update badge
   const badge = document.getElementById('notif-badge');
   if(badge){
@@ -6180,6 +6205,7 @@ async function caLoad(jobId,fresh){
   document.getElementById('ca-url').textContent=_ca.url;
   document.getElementById('ca-pin').textContent=d.pin.slice(0,3)+' '+d.pin.slice(3);
   document.getElementById('ca-email').textContent=j.email?'Emails go to '+j.email:'No email saved on this job, so you\'ll need to fill in the address.';
+  document.getElementById('ca-group').textContent=j.whatsappLink?'':'No WhatsApp group link on this job yet, so the client\'s page won\'t have a WhatsApp button. Add it in the job\'s Client section.';
   document.getElementById('ca-wa').style.display=j.phone?'':'none';
   document.getElementById('ca-modal').classList.add('open');
   if(fresh) showToast('New link and PIN ready — the old ones no longer work');
@@ -6199,7 +6225,7 @@ function caMessage(what){
   // Neither message mentions the job's details, and the PIN message doesn't carry the link
   return what==='pin'
     ?{subject:'Your Dovetail PIN',body:hi+'Your PIN for your project page is '+_ca.pin+'.\n\nYou\'ll need it with the link we\'ve sent you separately. Please keep it to yourself.'+bye}
-    :{subject:'Your Dovetail project page',body:hi+'Here is your private project page, where you can see your schedule, extras and payments, and send us a message:\n\n'+_ca.url+'\n\nYou\'ll need a 6-digit PIN to open it, which we\'re sending separately.'+bye};
+    :{subject:'Your Dovetail project page',body:hi+'Here is your private project page, where you can see your schedule, extras, payments and anything we need from you:\n\n'+_ca.url+'\n\nYou\'ll need a 6-digit PIN to open it, which we\'re sending separately.'+bye};
 }
 function caEmail(what){
   const j=jobs.find(x=>x.id===_ca.jobId)||{}, m=caMessage(what);
@@ -6215,35 +6241,19 @@ function caWhatsApp(){
 // ══════════════════════════════════════════════════════════════════════════
 //  CLIENT PORTAL: submit note back to Dovetail
 // ══════════════════════════════════════════════════════════════════════════
-let _cvCode='', _cvAccess='';
-async function cvSubmitNote(){
-  const ta=document.getElementById('cv-note-ta');
-  const text=(ta?.value||'').trim(); if(!text) return;
-  const btn=document.querySelector('.cv-notes-btn'); if(btn) btn.disabled=true;
-  const ts=Date.now();
+let _cvCode='', _cvAccess='', _cvData=null;
+
+// Tick or untick something on the client's action list
+async function cvDone(btn,done){
+  btn.disabled=true;
   try{
-    const res=await linkCall({action:'clientNote',link:_cvCode,access:_cvAccess,text});
+    const res=await linkCall({action:'clientDone',link:_cvCode,access:_cvAccess,id:btn.dataset.id,done});
     if(!res.success) throw new Error(res.error||'');
-    ta.value='';
-    // Append message to the visible history immediately
-    const histEl=document.getElementById('cv-msg-history');
-    if(histEl){
-      const SMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      const d=new Date(ts);
-      const timeStr=d.getDate()+' '+SMON[d.getMonth()]+' '+d.getFullYear()+' at '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-      const item=document.createElement('div'); item.className='cv-msg-item';
-      item.innerHTML=`<div class="cv-msg-text">${esc(text)}</div><div class="cv-msg-ts">${timeStr}</div>`;
-      histEl.appendChild(item);
-      // Show the divider if it wasn't visible before (no prior history)
-      const divider=histEl.nextElementSibling;
-      if(divider&&divider.tagName==='HR') divider.style.display='';
-    }
-    const sentEl=document.getElementById('cv-note-sent');
-    if(sentEl) sentEl.style.display='block';
-    if(btn){ btn.textContent='Send another'; btn.disabled=false; btn.onclick=()=>{ sentEl.style.display='none'; btn.textContent='Send message'; btn.onclick=cvSubmitNote; ta.focus(); }; }
+    _cvData.clientActions.find(a=>a.id===btn.dataset.id).doneAt=res.doneAt;
+    renderClientView(_cvData);
   }catch(e){
-    if(btn){ btn.disabled=false; btn.textContent='Send message'; }
-    alert('Could not send message. '+(e.message||'Please try again or contact Dovetail directly.'));
+    btn.disabled=false;
+    alert('Could not save that. '+(e.message||'Please try again.'));
   }
 }
 
@@ -6253,7 +6263,8 @@ async function cvApproveExtra(btn){
   try{
     const res=await linkCall({action:'clientApprove',link:_cvCode,access:_cvAccess,extraId:btn.dataset.id,value:btn.dataset.value});
     if(!res.success) throw new Error(res.error||'');
-    btn.closest('.cv-extra-approve-row').innerHTML=`<span class="cv-extra-approved">✓ Approved by you on ${fmtExtraTs(res.ts)}</span>`;
+    Object.assign(_cvData.extras.find(e=>e.id===btn.dataset.id),{customerApprovedAt:res.ts,approvedValue:btn.dataset.value});
+    renderClientView(_cvData);
   }catch(e){
     btn.disabled=false; btn.textContent=label;
     alert('Could not record your approval. '+(e.message||'Please try again or contact Dovetail directly.'));
@@ -6363,14 +6374,18 @@ async function loadClientViewLive(){
       ...SCHED_COLS.filter(c=>used.has(c.id)).map(c=>({id:c.id,label:(d.labels||{})[c.id]||c.label,bg:c.bg,text:c.text})),
       ...(d.custom||[])
     ];
-    renderClientView({...d,cols,live:true,clientNotesHistory:d.messages||[],
+    renderClientView({...d,cols,live:true,
       invoiceDates:(d.paymentLinks&&Array.isArray(d.paymentLinks.invoiceDates))?d.paymentLinks.invoiceDates:[]});
   }catch(e){
     cvMonths.innerHTML='<p style="padding:20px;color:#888">Unable to load schedule. Please check your connection and try again.</p>';
   }
 }
 
+// The portal's stages in the client's terms
+const CV_STAGES=['Getting started','Getting started','Quote sent to you','Quote approved','Deposit invoice sent','Deposit paid, getting ready to start','Start date agreed','Work under way','Work complete','Work complete, invoice sent','Finished'];
+
 function renderClientView(data){
+  _cvData=data;
   const job=data.job||{}, entries=data.entries||[], cols=data.cols||[], extras=data.extras||[], paymentLinks=data.paymentLinks||null;
   document.getElementById('cv-job-name').textContent=job.name||'Schedule';
   document.getElementById('cv-job-meta').textContent=[job.client,job.address].filter(Boolean).join(' · ');
@@ -6479,34 +6494,30 @@ function renderClientView(data){
     return head+`<div class="cv-plan-row"><div class="cv-plan-when">${dayTxt(e.start)}${e.end&&e.end!==e.start?' – '+dayTxt(e.end):''}</div>${c?whoChip(c,e.confirmed):'<span></span>'}<div class="cv-plan-text">${esc(e.text)}</div></div>`;
   }).join('')}</div>`:'';
 
-  // Extras section
-  const extrasEl=document.getElementById('cv-extras');
-  if(extrasEl){
-    if(extras.length){
-      const extrasSum=extras.reduce((t,e)=>t+(parseFloat(e.value)||0),0);
-      extrasEl.innerHTML=`<div class="cv-extras">
-        <div class="cv-extras-title">Additional Works / Extras <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--hint)">(inc VAT)</span></div>
-        ${extras.map(e=>`<div class="cv-extra-row">
-          <div class="cv-extra-main">
-            <span class="cv-extra-desc">${esc(e.desc||e.description||'')}</span>
-            ${e.ts?`<div class="cv-extra-added">Added ${fmtExtraTs(e.ts)}</div>`:''}
-            ${e.customerApprovedAt&&!extraPriceMoved(e)
-              ?`<div class="cv-extra-approve-row"><span class="cv-extra-approved">✓ Approved by you on ${fmtExtraTs(e.customerApprovedAt)}</span></div>`
-              :`${extraPriceMoved(e)?`<div class="cv-extra-added">You approved this ${e.approvedValue?'at '+fmtMoney(e.approvedValue):'before it was priced'}. The price has changed since.</div>`:''}
-                <div class="cv-extra-approve-row"><button class="cv-extra-approve-btn" data-id="${esc(e.id)}" data-value="${esc(e.value)}" onclick="cvApproveExtra(this)">${e.value?`I approve this extra (${fmtMoney(e.value)})`:'I approve this extra (price to be agreed)'}</button></div>`}
-          </div>
-          ${e.value?`<span class="cv-extra-amount">£${parseFloat(e.value).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`
-            :'<span class="cv-extra-amount" style="color:var(--hint);font-size:12px">To be agreed</span>'}
-        </div>`).join('')}
-        ${extrasSum>0?`<div class="cv-extras-total-row">
-          <span class="cv-extras-total-lbl">Total extras (inc VAT)</span>
-          <span class="cv-extras-total-val">£${extrasSum.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
-        </div>`:''}
-      </div>`;
-    }else{
-      extrasEl.innerHTML='';
-    }
-  }
+  // Extras: waiting for the client first, then agreed, each with its own total
+  const isAgreed=e=>!extraPriceMoved(e)&&!!(e.customerApprovedAt||e.agreed);
+  const waiting=extras.filter(e=>!isAgreed(e)), agreed=extras.filter(isAgreed);
+  const sum=list=>list.reduce((t,e)=>t+(parseFloat(e.value)||0),0);
+  const wa=job.whatsapp||'';
+  const extraRow=(e,ok)=>`<div class="cv-extra-row">
+      <div class="cv-extra-main">
+        <span class="cv-extra-desc">${esc(e.desc)}</span>
+        ${e.ts?`<div class="cv-extra-added">Added ${fmtExtraTs(e.ts)}</div>`:''}
+        ${extraPriceMoved(e)?`<div class="cv-extra-added">You approved this ${e.approvedValue?'at '+fmtMoney(e.approvedValue):'before it was priced'}. The price has changed since.</div>`:''}
+        <div class="cv-extra-approve-row">${ok
+          ?`<span class="cv-extra-approved">✓ ${e.customerApprovedAt?'Approved by you on '+fmtExtraTs(e.customerApprovedAt):'Agreed with you'}</span>`
+          :`<button class="cv-extra-approve-btn" data-id="${esc(e.id)}" data-value="${esc(e.value)}" onclick="cvApproveExtra(this)">${e.value?`I approve this extra (${fmtMoney(e.value)})`:'I approve this extra (price to be agreed)'}</button>`}</div>
+      </div>
+      <span class="cv-extra-amount"${e.value?'':' style="color:var(--hint);font-size:12px"'}>${e.value?fmtMoney(e.value):'To be agreed'}</span>
+    </div>`;
+  const extraBox=(title,list,ok,total,foot)=>list.length?`<div class="cv-extras">
+      <div class="cv-extras-title">${title} <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(inc VAT)</span></div>
+      ${list.map(e=>extraRow(e,ok)).join('')}
+      ${sum(list)>0?`<div class="cv-extras-total-row"><span class="cv-extras-total-lbl">${total}</span><span class="cv-extras-total-val">${fmtMoney(sum(list))}</span></div>`:''}
+      ${foot}</div>`:'';
+  document.getElementById('cv-extras').innerHTML=
+    extraBox('Extras waiting for your approval',waiting,false,'Total waiting for approval',wa?`<div class="cv-ask">Not sure about one? <a href="${esc(wa)}" target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a> before you approve it.</div>`:'')+
+    extraBox('Approved extras',agreed,true,'Total approved','');
 
   // Payment links section
   const pmtEl=document.getElementById('cv-payments');
@@ -6570,46 +6581,50 @@ function renderClientView(data){
     }else{ pmtEl.innerHTML=''; }
   }
 
-  // Customer actions section
-  const actionsEl=document.getElementById('cv-actions');
-  if(actionsEl){
-    const actionEntries=(data.clientActions||[]);
-    if(actionEntries.length){
-      const SMON2=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      const fmtD=d=>{const p=new Date(d+'T12:00:00');return p.getDate()+' '+SMON2[p.getMonth()]+' '+p.getFullYear();};
-      const fmtRange=(s,e)=>s?(s===e||!e)?fmtD(s):fmtD(s)+' – '+fmtD(e):'';
-      // already sorted chronologically from the payload
-      actionsEl.innerHTML=`<div class="cv-actions">
-        <div class="cv-actions-title">⚡ Action required from you</div>
-        ${actionEntries.map(a=>`<div class="cv-action-row">
-          <div class="cv-action-icon">→</div>
-          <div class="cv-action-body">
-            <div class="cv-action-text">${esc(a.text)}</div>
-            ${a.start?`<div class="cv-action-date">${fmtRange(a.start,a.end)}</div>`:''}
-          </div>
-        </div>`).join('')}
-      </div>`;
-    } else {
-      actionsEl.innerHTML='';
-    }
-  }
+  // Action required: near the top, soonest first; done ones fold away
+  const dateTxt=ds=>dayTxt(ds)+(ds.slice(0,4)!==today.slice(0,4)?' '+ds.slice(0,4):'');
+  const daysTo=ds=>Math.round((schedParseDate(ds)-schedParseDate(today))/86400000);
+  const dueTxt=ds=>{ const n=daysTo(ds); return n<0?'Was due '+dateTxt(ds):n===0?'Due today':n===1?'Due tomorrow':'Due '+dateTxt(ds)+(n<=31?` (${n} days)`:''); };
+  const actions=(data.clientActions||[]).filter(a=>a.start), todo=actions.filter(a=>!a.doneAt), done=actions.filter(a=>a.doneAt);
+  const extrasAsk=waiting.length?`<div class="cv-action-row">
+      <div class="cv-action-body"><div class="cv-action-text">${waiting.length===1?'1 extra is':waiting.length+' extras are'} waiting for your approval${sum(waiting)?` (${fmtMoney(sum(waiting))})`:''}</div></div>
+      <button class="cv-action-btn" onclick="document.getElementById('cv-extras').scrollIntoView({behavior:'smooth'})">Review</button>
+    </div>`:'';
+  document.getElementById('cv-actions').innerHTML=(todo.length||extrasAsk||done.length)?`<div class="cv-actions${todo.length||extrasAsk?'':' cv-actions-clear'}">
+      <div class="cv-actions-title">${todo.length||extrasAsk?'Action required from you':'Nothing needed from you right now'}</div>
+      ${todo.map(a=>`<div class="cv-action-row">
+        <div class="cv-action-body">
+          <div class="cv-action-text">${esc(a.text)}</div>
+          <div class="cv-action-date${daysTo(a.end)<=7?' cv-soon':''}">${dueTxt(a.end)}</div>
+        </div>
+        ${a.id?`<button class="cv-action-btn" data-id="${esc(a.id)}" onclick="cvDone(this,true)">Mark as done</button>`:''}
+      </div>`).join('')}
+      ${extrasAsk}
+      ${done.length?`<details class="cv-done"><summary>Done (${done.length})</summary>${done.map(a=>`<div class="cv-action-row">
+        <div class="cv-action-body"><div class="cv-action-text">✓ ${esc(a.text)}</div></div>
+        <button class="cv-action-btn" data-id="${esc(a.id)}" onclick="cvDone(this,false)">Undo</button></div>`).join('')}</details>`:''}
+    </div>`:'';
 
-  // Client notes submit form (only on live links)
-  const notesFormEl=document.getElementById('cv-notes-form');
-  if(notesFormEl){
-    const history=data.clientNotesHistory||[];
-    const fmtMsgTs=ts=>{const d=new Date(ts);const SMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return d.getDate()+' '+SMON[d.getMonth()]+' '+d.getFullYear()+' at '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-    const historyHtml=history.length
-      ?`<div class="cv-msg-history" id="cv-msg-history">${history.map(n=>`<div class="cv-msg-item"><div class="cv-msg-text">${esc(n.text)}</div><div class="cv-msg-ts">${fmtMsgTs(n.ts)}</div></div>`).join('')}</div><hr class="cv-msg-divider">`
-      :'<div id="cv-msg-history"></div>';
-    notesFormEl.innerHTML=`<div class="cv-notes">
-      <div class="cv-notes-title">Client project notes</div>
-      ${historyHtml}
-      <textarea class="cv-notes-ta" id="cv-note-ta" placeholder="Leave a message or note for the Dovetail team — e.g. access info, questions, changes…" rows="3"></textarea>
-      <button class="cv-notes-btn" onclick="cvSubmitNote()">Send message</button>
-      <div id="cv-note-sent" style="display:none" class="cv-notes-sent">✓ Your message has been sent to the Dovetail team.</div>
-    </div>`;
+  // Summary: where things are, who's coming, what's next to pay
+  const sunday=(()=>{ const d=schedGetMonday(schedParseDate(today)); d.setDate(d.getDate()+6); return schedDateStr(d); })();
+  const workDays=Object.keys(dateMap).filter(ds=>ds>=today).sort();
+  const names=list=>[...new Set(list.flatMap(ds=>dateMap[ds].map(c=>c.label)))].map(esc).join(', ');
+  const thisWeek=workDays.filter(ds=>ds<=sunday), nextDay=workDays.find(ds=>ds>sunday);
+  const stage=Number(job.stage);
+  let nextPay='';
+  if(pl){
+    const val=parseFloat(job.value)||0, paid=pl.paid||[], pct=pl.mode==='4'?[10,30,30,20,10]:[10,90];
+    const p=invSlots.map((name,i)=>({name,i,ds:(pl.invoiceDates||[])[i]||'',link:(pl.links||[])[i]||''}))
+      .filter(x=>!paid[x.i]&&(x.ds||x.link)).sort((a,b)=>(a.ds||'9')<(b.ds||'9')?-1:1)[0];
+    if(p) nextPay=esc(p.name)+(val?', '+fmtMoney(val*pct[p.i]/100):'')+(p.ds?`<br><span class="cv-sum-sub">${p.ds>today?'Invoice expected':'Invoice dated'} ${dateTxt(p.ds)}</span>`:'');
   }
+  const line=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+  document.getElementById('cv-summary').innerHTML=`<div class="cv-summary"><dl>
+      ${line('Stage',job.stage===undefined?'':CV_STAGES[stage]||'')}
+      ${line('On site this week',thisWeek.length?names(thisWeek):workDays.length?'No one booked in':'')}
+      ${line(thisWeek.length?'After that':'Next on site',nextDay?`${dateTxt(nextDay)}<br><span class="cv-sum-sub">${names([nextDay])}</span>`:'')}
+      ${line('Next payment',nextPay)}
+    </dl>${wa?`<a class="cv-wa" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>`:''}</div>`;
 
   const SMONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const gen=data.generated?(d=>`${parseInt(d.split('-')[2])} ${SMONTHS[parseInt(d.split('-')[1])-1]} ${d.split('-')[0]}`)(data.generated):'';
