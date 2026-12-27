@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="icon-192.png">
 <title>Dovetail Job Portal</title>
 <meta name="apple-mobile-web-app-title" content="Dovetail">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
@@ -648,6 +649,8 @@ textarea.pp-input{resize:vertical;min-height:80px}
 
 /* ── MISC ── */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--charcoal);color:#fff;font-size:13px;font-weight:500;padding:10px 18px;border-radius:20px;z-index:999;transition:transform 0.3s;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow-lg)}
+.toast.has-undo{pointer-events:auto;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:14px}
+.toast button{background:#fff;color:var(--charcoal);border:none;border-radius:14px;padding:8px 14px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:3rem;color:var(--muted);font-size:14px}
 .spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--green-mid);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
@@ -810,6 +813,65 @@ textarea.pp-input{resize:vertical;min-height:80px}
   .cv-daybox .cv-plan-row{grid-template-columns:minmax(0,1fr)}
 }
 .sem-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+.sem-clash:not(:empty){font-size:13px;line-height:1.4;color:var(--amber);background:var(--amber-light);border:1px solid var(--amber-border);border-radius:var(--radius-sm);padding:9px 12px}
+.ctv-badge-no{background:var(--red-light);color:var(--red)}
+.ctv-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ctv-acts button{padding:11px 16px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
+.ctv-acts button:disabled{opacity:0.5}
+.ctv-yes{background:var(--sage-dark);color:#fff;border:1px solid var(--sage-dark)}
+.ctv-no{background:var(--white);color:var(--charcoal);border:1px solid var(--border-strong)}
+.ctv-why{width:100%;font-size:14px;font-weight:600}
+.ctv-why span{font-weight:400;color:var(--muted)}
+.ctv-acts input{width:100%;padding:11px 12px;font-size:16px;font-family:'Inter',sans-serif;border:1px solid var(--border-strong);border-radius:var(--radius-sm)}
+.td-hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.td-title{font-size:20px;font-weight:700;color:var(--charcoal);min-width:120px}
+.td-sub{font-size:13px;color:var(--muted)}
+.td-nav{width:44px;height:44px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);font-size:22px;line-height:1;cursor:pointer;color:var(--charcoal)}
+.td-back{background:none;border:none;font-size:13px;color:var(--sage-dark);text-decoration:underline;cursor:pointer;font-family:'Inter',sans-serif;padding:10px 0}
+.td-h{font-size:15px;font-weight:700;color:var(--charcoal);margin:22px 0 8px}
+.td-card,.td-list{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px}
+.td-card{padding:14px 16px}
+.td-job,.mn-job{display:block;background:none;border:none;padding:0;font-size:16px;font-weight:600;color:var(--charcoal);font-family:'Inter',sans-serif;text-align:left;cursor:pointer}
+.td-job:hover,.mn-job:hover{text-decoration:underline}
+.td-line{display:block;font-size:14px;margin-top:8px;color:var(--text)}
+.td-map{color:var(--blue)}
+.td-key{font-family:'JetBrains Mono',monospace;font-size:17px;margin-left:6px}
+.td-who{margin-top:10px;border-top:1px solid var(--border)}
+.td-person{display:flex;align-items:baseline;gap:10px;width:100%;padding:10px 0;background:none;border:none;border-bottom:1px solid var(--border);text-align:left;font-family:'Inter',sans-serif;cursor:pointer}
+.td-person:last-child{border-bottom:none;padding-bottom:0}
+.td-chip{flex-shrink:0;font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px}
+.td-note{font-size:14px;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
+.td-note em{font-style:normal;color:var(--amber);font-size:12px;font-weight:600}
+.td-row{display:block;width:100%;padding:12px 16px;background:none;border:none;border-bottom:1px solid var(--border);text-align:left;font-size:14px;line-height:1.45;font-family:'Inter',sans-serif;color:var(--text);cursor:pointer}
+.td-list>:last-child{border-bottom:none}
+.td-row span{display:block;font-size:13px;color:var(--muted)}
+.td-todo{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center}
+.td-todo i{width:22px;height:22px;border:2px solid var(--border-strong);border-radius:5px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;color:#fff}
+.td-todo.done{color:var(--muted);text-decoration:line-through}
+.td-todo.done i{background:var(--green);border-color:var(--green)}
+.td-empty{font-size:14px;color:var(--muted);padding:2px 0 6px}
+.td-full{width:100%;margin-top:16px;padding:13px;background:var(--white);border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'Inter',sans-serif;color:var(--charcoal);cursor:pointer}
+.mn-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--white);border:1px solid var(--border);border-radius:var(--radius)}
+.mn-kpis div{padding:14px 16px;border-right:1px solid var(--border)}
+.mn-kpis div:last-child{border-right:none}
+.mn-kpis span{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.mn-kpis strong{font-size:20px;font-weight:600;color:var(--charcoal);font-variant-numeric:tabular-nums}
+.mn-row{display:grid;grid-template-columns:minmax(0,1fr) auto 118px;gap:4px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
+.mn-job{font-size:14px}
+.mn-what{font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+.mn-amt{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.mn-btn{padding:9px 10px;background:var(--white);border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;color:var(--charcoal)}
+.mn-fold{margin-top:20px}
+.mn-fold summary{font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px;color:var(--charcoal)}
+.mn-foot{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.5}
+@media(max-width:600px){
+  .mn-kpis{grid-template-columns:1fr}
+  .mn-kpis div{display:flex;justify-content:space-between;align-items:center;border-right:none;border-bottom:1px solid var(--border);padding:10px 14px}
+  .mn-kpis div:last-child{border-bottom:none}
+  .mn-kpis span{margin:0}
+  .mn-row{grid-template-columns:minmax(0,1fr) auto}
+  .mn-row .mn-btn{grid-column:1/-1}
+}
 .cv-gate{padding:22px 18px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius)}
 .cv-gate label{display:block;font-size:17px;font-weight:600;margin-bottom:6px}
 .cv-gate p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:14px}
@@ -1638,11 +1700,19 @@ body.bl-lock{overflow:hidden}
 
 
   <div class="tab-bar">
-    <div class="tab active" onclick="switchTab('dashboard',this)">Dashboard</div>
-    <div class="tab" onclick="switchTab('jobs',this)">Jobs <span class="tab-badge" id="tb-jobs">0</span></div>
-    <div class="tab" onclick="switchTab('pipeline',this)">Pipeline</div>
-    <div class="tab" onclick="switchTab('coupons',this)">Fun coupons <span class="tab-badge" id="tb-coupons">0</span></div>
+    <div class="tab" data-tab="today" onclick="goTab('today')">Today</div>
+    <div class="tab active" data-tab="dashboard" onclick="goTab('dashboard')">Dashboard</div>
+    <div class="tab" data-tab="jobs" onclick="goTab('jobs')">Jobs <span class="tab-badge" id="tb-jobs">0</span></div>
+    <div class="tab" data-tab="pipeline" onclick="goTab('pipeline')">Pipeline</div>
+    <div class="tab" data-tab="money" onclick="goTab('money')">Money</div>
+    <div class="tab" data-tab="coupons" onclick="goTab('coupons')">Fun coupons <span class="tab-badge" id="tb-coupons">0</span></div>
   </div>
+
+  <!-- TODAY -->
+  <div class="content" id="tab-today" style="display:none"></div>
+
+  <!-- MONEY -->
+  <div class="content" id="tab-money" style="display:none"></div>
 
   <!-- DASHBOARD -->
   <div id="tab-dashboard" style="display:flex;flex-direction:column;min-height:0">
@@ -1911,6 +1981,7 @@ body.bl-lock{overflow:hidden}
             <input class="sem-input" type="date" id="sem-end"/>
           </div>
         </div>
+        <div class="sem-clash" id="sem-clash" role="status"></div>
         <div id="sem-colour-group">
           <label class="sem-label">Colour</label>
           <div class="colour-swatches" id="sem-colours"></div>
@@ -2320,6 +2391,7 @@ function _updatePinDots(errState){
 }
 
 function showPortal(){
+  if(!_appStarted&&window.innerWidth<=768) goTab('today');
   document.getElementById('login-screen').style.display='none';
   document.getElementById('main-screen').style.display='flex';
   if(!_appStarted){ _appStarted=true; init(); }
@@ -2374,6 +2446,9 @@ document.addEventListener('keydown', e=>{
 // a refresh while logged in hits SCHED_COLS etc. before they're declared.
 document.addEventListener('DOMContentLoaded',()=>{
   if(!initClientView()&&!initContractorView()){
+    // Home screen icon: staff page only, so a client saving their link keeps their link
+    const l=(rel,href)=>{ const e=document.createElement('link'); e.rel=rel; e.href=href; document.head.appendChild(e); };
+    l('manifest','manifest.webmanifest'); l('apple-touch-icon','apple-touch-icon.png');
     if(authToken()&&sessionStorage.getItem('dtv_user')) showPortal();
   }
 });
@@ -2454,6 +2529,14 @@ function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;
 function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function genRef(){ const max=jobs.reduce((m,j)=>Math.max(m,parseInt(safeStr(j.ref).replace('DCB-',''))||0),0); return 'DCB-'+String(max+1).padStart(3,'0'); }
 function fmtTs(ts){ if(!ts) return ''; const d=new Date(Number(ts)); return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+// Columns that aren't somebody working on site
+const NOT_WORK=['notes','client-actions','invoices','todo','coupon','colorder'];
+function firstBooking(jobId){
+  return schedEntries.filter(e=>e.jobId===jobId&&e.start&&!e.isPlaceholder&&!NOT_WORK.includes(e.col)).reduce((m,e)=>!m||e.start<m?e.start:m,'');
+}
+// The date set on the job, or the first booking if none is set
+function jobStart(j){ return safeStr(j.startDate)||firstBooking(j.id); }
+function depositPaid(j){ return !!(j.depositReceived||j.stage>=5||(j.paymentLinks&&Array.isArray(j.paymentLinks.paid)&&j.paymentLinks.paid[0])); }
 function isOverdue(j){ const sd=safeStr(j.startDate); if(!sd||j.stage>=7) return false; try{ return new Date(sd)<new Date(new Date().toDateString()); }catch(e){ return false; } }
 function isChaseNeeded(j){
   if(j.stage!==2) return false;
@@ -2679,7 +2762,7 @@ async function deleteJobApi(id){
 // ══════════════════════════════════════════════════════════════════════════
 //  RENDER ALL
 // ══════════════════════════════════════════════════════════════════════════
-function renderAll(){ renderDashboard(); renderJobs(); renderPipeline(); document.getElementById('tb-jobs').textContent=jobs.length; const dash=document.getElementById('tab-dashboard'); if(dash&&dash.style.display!=='none') schedRender(); checkReminders(); }
+function renderAll(){ renderDashboard(); renderJobs(); renderPipeline(); document.getElementById('tb-jobs').textContent=jobs.length; const dash=document.getElementById('tab-dashboard'); if(dash&&dash.style.display!=='none') schedRender(); if(curTab==='today') renderToday(); if(curTab==='money') renderMoney(); checkReminders(); }
 function populateStageFilter(){ const s=document.getElementById('stage-filter'); STAGES.forEach((st,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=st; s.appendChild(o); }); }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -2883,16 +2966,17 @@ function renderJobs(){
 function renderJobCard(j){
   const od=isOverdue(j),ch=isChaseNeeded(j),dl=durLabel(j),val=fmtVal(j.value),url=gcalUrl(j);
   const gcalFoot=j.gcalAdded?`<span class="gcal-badge">${calSvg()} In Google Cal</span>`:(url?`<a class="gcal-export" href="${url}" target="_blank" onclick="event.stopPropagation()">${calSvg()} Add to Google Cal</a>`:'');
-  const depFoot=j.depositReceived?`<span style="color:var(--green);font-weight:500">✓ Deposit received</span>`:j.stage>=4&&j.stage<10?`<span style="color:var(--amber)">Deposit pending</span>`:'';
+  const dep=depositPaid(j);
+  const depFoot=dep?`<span style="color:var(--green);font-weight:500">✓ Deposit received</span>`:j.stage>=4&&j.stage<10?`<span style="color:var(--amber)">Deposit pending</span>`:'';
   const timeStr=j.startTime?` ${j.startTime}`:'';
   const prestartStr=j.prestartDate?`Pre-start: ${j.prestartDate}${j.prestartTime?' '+j.prestartTime:''}`:''
   const isArchived=j.stage===10;
   return `<div class="job-card${od&&!isArchived?' overdue':ch&&!isArchived?' chasing':''}" onclick="openJob('${j.id}')">
     <div class="job-card-body">
-      ${(od||ch||j.depositReceived)&&!isArchived?`<div class="job-flags">
+      ${(od||ch||dep)&&!isArchived?`<div class="job-flags">
         ${od?'<span class="flag flag-overdue">⚠ Start date passed</span>':''}
         ${ch?'<span class="flag flag-chase">⏳ Chase quote</span>':''}
-        ${j.depositReceived?'<span class="flag flag-deposit">✓ Deposit in</span>':''}
+        ${dep?'<span class="flag flag-deposit">✓ Deposit in</span>':''}
       </div>`:''}
       <div class="job-card-top">
         <div class="job-card-meta">
@@ -2908,7 +2992,7 @@ function renderJobCard(j){
       <div class="job-footer">
         ${val?`<span>${val}</span>`:''}
         ${prestartStr?`<span style="color:var(--blue)">${prestartStr}</span>`:''}
-        ${j.startDate?`<span>Start: ${j.startDate}${timeStr}</span>`:''}
+        ${jobStart(j)?`<span>Start: ${jobStart(j)}${timeStr}</span>`:''}
         ${dl?`<span>${dl}</span>`:''}
         ${j.address?`<span>${esc(j.address.split(',')[0])}</span>`:''}
         ${j.siteLog&&j.siteLog.length?`<span style="color:var(--green-mid)">📋 ${j.siteLog.length} log entr${j.siteLog.length===1?'y':'ies'}</span>`:''}
@@ -3046,6 +3130,10 @@ function openJob(id){
         <div class="fgroup"><label class="flabel">Deposit (10%)</label>
           <div class="deposit-box"><span class="deposit-lbl">10% deposit</span><span class="deposit-amt" id="deposit-amount">${dep||'—'}</span></div>
         </div>
+      </div>
+      <div class="fg">
+        <div class="fgroup"><label class="flabel">Start date</label><input class="finput" id="f-start" type="date" value="${esc(d.startDate||'')}"/></div>
+        <div class="fgroup" style="justify-content:flex-end"><div style="font-size:12px;color:var(--muted);line-height:1.4">${!isNew&&firstBooking(d.id)?'Leave blank to use the first calendar booking, '+daypFmtShort(firstBooking(d.id))+'.':'Leave blank to use the first calendar booking.'}</div></div>
       </div>
       <div class="fg full"><div class="fgroup"><label class="flabel">Site address</label>
         <div class="addr-wrap">
@@ -3403,6 +3491,7 @@ async function saveJob(id,isNew){
     phone:field('phone','f-phone'),
     email:field('email','f-email'),
     whatsappLink:field('whatsappLink','f-whatsapp').trim(),
+    startDate:field('startDate','f-start'),
     address:field('address','f-addr'),
     value:field('value','f-value'),
     notes:field('notes','f-notes'),
@@ -3635,21 +3724,38 @@ async function saveExtraValue(jobId,extraId,value){
 // ══════════════════════════════════════════════════════════════════════════
 //  TAB SWITCHING
 // ══════════════════════════════════════════════════════════════════════════
-function switchTab(name,el){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
-  ['dashboard','jobs','pipeline','coupons'].forEach(t=>{ document.getElementById('tab-'+t).style.display=t===name?'':'none'; });
+let curTab='dashboard';
+function goTab(name){
+  curTab=name;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  ['today','dashboard','jobs','pipeline','money','coupons'].forEach(t=>{ document.getElementById('tab-'+t).style.display=t===name?(t==='dashboard'?'flex':''):'none'; });
+  if(name==='today') renderToday();
+  if(name==='money') renderMoney();
   if(name==='pipeline') renderPipeline();
   if(name==='coupons') cpRender();
   if(name==='dashboard'){ renderDashboard(); schedRender(); }
 }
 
-function filterToStage(s){ document.getElementById('stage-filter').value=s; switchTab('jobs',document.querySelectorAll('.tab')[1]); renderJobs(); }
-function filterToSort(s){ document.getElementById('sort-select').value=s; switchTab('jobs',document.querySelectorAll('.tab')[1]); renderJobs(); }
+function filterToStage(s){ document.getElementById('stage-filter').value=s; goTab('jobs'); renderJobs(); }
+function filterToSort(s){ document.getElementById('sort-select').value=s; goTab('jobs'); renderJobs(); }
 
 // ══════════════════════════════════════════════════════════════════════════
 //  TOAST
 // ══════════════════════════════════════════════════════════════════════════
-function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+let _toastTimer=null;
+function showToast(msg,undo){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.toggle('has-undo',!!undo);
+  if(undo){
+    const b=document.createElement('button');
+    b.textContent='Undo'; b.onclick=()=>{ t.classList.remove('show','has-undo'); undo(); };
+    t.appendChild(b);
+  }
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>t.classList.remove('show','has-undo'),undo?7000:2500);
+}
 
 // ══════════════════════════════════════════════════════════════════════════
 //  PRICING PANEL
@@ -3940,6 +4046,108 @@ const CUSTOM_COL_PALETTE = [
 let customContractors = []; // [{id,label,short,bg,border,text,avatar}]
 let mcmNewColIdx = 0; // selected colour index in add-new form
 
+// ─── TODAY ── what you need on site, for one day at a time ────────────────
+let todayOffset=0;
+function todayShift(n){ todayOffset=n===0?0:todayOffset+n; renderToday(); }
+function todayTick(id){ daypToggleTodo(id); renderToday(); }
+function renderToday(){
+  const box=document.getElementById('tab-today'); if(!box) return;
+  const day=new Date(); day.setDate(day.getDate()+todayOffset);
+  const ds=schedDateStr(day), all=schedEntries.filter(e=>e.start&&schedEntryOnDate(e,ds));
+  const when=todayOffset===0?'Today':todayOffset===1?'Tomorrow':todayOffset===-1?'Yesterday':DAYP_DOW[day.getDay()];
+
+  // On site, one card per job
+  const work=all.filter(e=>!NOT_WORK.includes(e.col)), groups=new Map();
+  work.forEach(e=>{ const k=e.jobId||'x'+e.id; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(e); });
+  const cards=[...groups.values()].map(list=>{
+    const j=jobs.find(x=>x.id===list[0].jobId), addr=j?safeStr(j.address).trim():'';
+    return `<div class="td-card">
+      ${j?`<button class="td-job" onclick="openJob('${j.id}')">${esc(j.name||'Untitled')}</button><div class="td-sub">${esc(j.client||'')}</div>`:''}
+      ${addr?`<a class="td-line td-map" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">${esc(addr)}</a>`:''}
+      ${j&&j.keyCode?`<div class="td-line">Key code <strong class="td-key">${esc(j.keyCode)}</strong></div>`:''}
+      <div class="td-who">${list.map(e=>{ const c=SCHED_COLS.find(x=>x.id===e.col)||{label:'',bg:'',text:''};
+        const st=cantMakeIt(e)?'can\'t make it':(e.col!=='tom'&&e.col!=='fraser'&&!e.confirmed?'not confirmed':'');
+        return `<button class="td-person" onclick="schedOpenEdit('${e.id}')"><span class="td-chip" style="background:${esc(c.bg)};color:${esc(c.text)}">${esc(c.label)}</span><span class="td-note">${esc(e.text||(j?'On site':''))}${st?` <em>${st}</em>`:''}</span></button>`; }).join('')}</div>
+    </div>`;
+  }).join('');
+
+  // Orders and deliveries
+  const lines=all.filter(e=>e.col==='notes').map(e=>`<button class="td-row" onclick="schedOpenEdit('${e.id}')">${esc(e.text||'Note')}</button>`);
+  const week=new Date(day); week.setDate(week.getDate()+7); const wk=schedDateStr(week);
+  jobs.filter(j=>!j.declined&&j.stage<9&&Array.isArray(j.bom)&&j.bom.length).forEach(j=>{
+    const start=jobStart(j), ov=bomGetOverrides(j.bom);
+    const due=j.bom.filter(i=>i.state==='ordered'&&i.deliveryDate===ds);
+    const order=start?j.bom.filter(i=>(i.state||'pending')==='pending'&&bomAddWorkingDays(start,bomGetLeadDays(i.name,ov,i.ref))<=wk):[];
+    if(due.length) lines.push(`<button class="td-row" onclick="openJob('${j.id}')"><strong>Delivery due</strong> ${esc(due.map(i=>i.name).slice(0,4).join(', '))}${due.length>4?' and '+(due.length-4)+' more':''}<span>${esc(j.name||j.client)}</span></button>`);
+    if(order.length) lines.push(`<button class="td-row" onclick="openJob('${j.id}')"><strong>${order.length} item${order.length>1?'s':''} to order</strong> by ${daypFmtShort(wk)}<span>${esc(j.name||j.client)}</span></button>`);
+  });
+
+  const todos=daypTodos(ds);
+  box.innerHTML=`<div class="td-hd">
+      <button class="td-nav" onclick="todayShift(-1)" aria-label="Day before">‹</button>
+      <div><div class="td-title">${when}</div><div class="td-sub">${DAYP_DOW[day.getDay()]} ${day.getDate()} ${DAYP_MON[day.getMonth()]}</div></div>
+      <button class="td-nav" onclick="todayShift(1)" aria-label="Day after">›</button>
+      ${todayOffset?'<button class="td-back" onclick="todayShift(0)">Back to today</button>':''}
+    </div>
+    <h2 class="td-h">On site</h2>${cards||'<div class="td-empty">Nobody booked on site.</div>'}
+    <h2 class="td-h">Orders and deliveries</h2>${lines.length?`<div class="td-list">${lines.join('')}</div>`:'<div class="td-empty">Nothing to order or expect.</div>'}
+    <h2 class="td-h">To-do</h2>${todos.length?`<div class="td-list">${todos.map(t=>`<button class="td-row td-todo${t.done?' done':''}" onclick="todayTick('${t.id}')"><i>${t.done?'✓':''}</i>${esc(t.text||'')}<span>${t.owner?todoOwnerName(t.owner):''}</span></button>`).join('')}</div>`:'<div class="td-empty">No to-dos for this day.</div>'}
+    <button class="td-full" onclick="daypOpen('${ds}')">Add a to-do or see the full day</button>`;
+}
+
+// ─── MONEY ── what's owed, what's coming, and extras not yet invoiced ─────
+function jobPayments(j){
+  const pl=j.paymentLinks||{}, val=parseFloat(j.value)||0, four=pl.mode==='4';
+  const names=four?['Deposit','Stage 2','Stage 3','Stage 4','Final payment']:['Deposit','Final payment'], pct=four?[10,30,30,20,10]:[10,90];
+  const at=(k,i)=>(Array.isArray(pl[k])&&pl[k][i])||'';
+  const out=names.map((name,i)=>({j,i,name,amount:val*pct[i]/100,date:at('invoiceDates',i),paid:!!at('paid',i)||(i===0&&depositPaid(j)),key:'paid'}));
+  names.forEach((name,i)=>{ if(at('extraLinks',i)) out.push({j,i,name:'Extra invoice ('+name.toLowerCase()+')',amount:0,date:at('extraDates',i),paid:!!at('extraPaid',i),key:'extraPaid'}); });
+  return out;
+}
+async function moneySet(jobId,change,msg){
+  const idx=jobs.findIndex(x=>x.id===jobId); if(idx<0) return;
+  const job={...jobs[idx],updated:String(Date.now())};
+  change(job); jobs[idx]=job;
+  renderAll(); await pushJob(job); renderAll();
+}
+function moneyPaid(jobId,key,i,on){
+  return moneySet(jobId,job=>{
+    const pl={mode:'2',links:[],invoiceDates:[],extraLinks:[],extraDates:[],...(job.paymentLinks||{})};
+    normPaid(pl,job.paymentLinks||{});
+    pl[key][i]=on; job.paymentLinks=pl;
+  });
+}
+function moneyInvoiced(jobId,extraId){
+  return moneySet(jobId,job=>{ job.extras=job.extras.map(e=>e.id===extraId?{...e,status:'invoiced'}:e); });
+}
+function renderMoney(){
+  const box=document.getElementById('tab-money'); if(!box) return;
+  const today=schedDateStr(new Date()), live=jobs.filter(j=>!j.declined&&j.stage>=3&&j.stage<10);
+  const pays=live.flatMap(jobPayments), open=pays.filter(p=>!p.paid);
+  const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:0;
+  const due=open.filter(p=>p.date&&p.date<=today).sort(byDate), next=open.filter(p=>p.date>today).sort(byDate), undated=open.filter(p=>!p.date);
+  const paid=pays.filter(p=>p.paid);
+  const extras=live.flatMap(j=>(Array.isArray(j.extras)?j.extras:[]).filter(e=>e.status!=='invoiced'&&(e.status==='approved'||(e.customerApprovedAt&&!extraPriceMoved(e)))).map(e=>({j,e})));
+  const tot=l=>l.reduce((t,p)=>t+p.amount,0), exTot=extras.reduce((t,x)=>t+(parseFloat(x.e.value)||0),0);
+  const who=j=>`<button class="mn-job" onclick="openJob('${j.id}')">${esc(j.name||'Untitled')}</button><span class="td-sub">${esc(j.client||'')}</span>`;
+  const row=(p,btn)=>`<div class="mn-row"><div>${who(p.j)}<div class="mn-what">${esc(p.name)}${p.date?', '+daypFmtShort(p.date)+' '+p.date.slice(0,4):''}</div></div>
+    <div class="mn-amt">${p.amount?fmtMoney(p.amount):'<span class="td-sub">Amount not recorded</span>'}</div>${btn}</div>`;
+  const payBtn=p=>`<button class="mn-btn" onclick="moneyPaid('${p.j.id}','${p.key}',${p.i},true)">Mark paid</button>`;
+  const sect=(t,list,empty)=>`<h2 class="td-h">${t}</h2>${list.length?`<div class="td-list">${list.join('')}</div>`:`<div class="td-empty">${empty}</div>`}`;
+  const fold=(t,list)=>list.length?`<details class="mn-fold"><summary>${t} (${list.length})</summary><div class="td-list">${list.join('')}</div></details>`:'';
+  box.innerHTML=`<div class="mn-kpis">
+      <div><span>Invoice date passed</span><strong>${fmtMoney(tot(due))}</strong></div>
+      <div><span>Coming up</span><strong>${fmtMoney(tot(next))}</strong></div>
+      <div><span>Extras to invoice</span><strong>${fmtMoney(exTot)}</strong></div>
+    </div>
+    ${sect('Invoice date passed, not marked paid',due.map(p=>row(p,payBtn(p))),'Nothing outstanding.')}
+    ${sect('Extras approved, not invoiced yet',extras.map(({j,e})=>`<div class="mn-row"><div>${who(j)}<div class="mn-what">${esc(e.desc||'Extra')}</div></div><div class="mn-amt">${e.value?fmtMoney(e.value):'<span class="td-sub">No price yet</span>'}</div><button class="mn-btn" onclick="moneyInvoiced('${j.id}','${e.id}')">Mark invoiced</button></div>`),'All approved extras are invoiced.')}
+    ${sect('Coming up',next.map(p=>row(p,payBtn(p))),'No future invoice dates set.')}
+    ${fold('No invoice date set',undated.map(p=>row(p,payBtn(p))))}
+    ${fold('Paid',paid.map(p=>row(p,p.key==='paid'&&p.i===0&&(p.j.stage>=5||p.j.depositReceived)?'':`<button class="mn-btn" onclick="moneyPaid('${p.j.id}','${p.key}',${p.i},false)">Undo</button>`)))}
+    <p class="mn-foot">Stage amounts come from each job's total value and payment split. Dates are the forecast invoice dates on the job.</p>`;
+}
+
 // ─── CONTRACTOR COLUMN ORDER (drag to move) ───────────────────────────────
 //  Tom and Fraser stay first and Notes/Orders stays last; everything between
 //  can be dragged, by its calendar heading or its button in the Columns bar.
@@ -4164,7 +4372,7 @@ function contractorsSyncCols(){
   customContractors.forEach(c=>{
     const ni = SCHED_COLS.findIndex(x=>x.id==='notes');
     SCHED_COLS.splice(ni,0,{...c});
-    if(!had.has(c.id)) schedCols.add(c.id); // visible by default, like the built-in columns
+    if(!had.has(c.id)&&!colHidden.has(c.id)) schedCols.add(c.id); // visible by default, like the built-in columns
   });
   colOrderApply();
 }
@@ -4233,7 +4441,12 @@ function schedRenderToggles(){
   const allCols = contractorsAllCols();
   // Built-in contractor cols (fixed, no delete)
   const builtinIds = SCHED_COLS.filter(c=>c.id!=='notes').map(c=>c.id);
-  // Tom and Fraser have their own fixed buttons in the page, so they are left out here
+  // Tom, Fraser and Notes have their own fixed buttons in the page
+  document.querySelectorAll('.sched-col-toggles>.col-toggle-btn').forEach(b=>{
+    const c=SCHED_COLS.find(x=>x.id===b.dataset.col), on=schedCols.has(b.dataset.col); if(!c) return;
+    b.classList.toggle('active',on);
+    b.style.background=on?c.bg:''; b.style.borderColor=on?c.border:''; b.style.color=on?c.text:'var(--muted)';
+  });
   bar.innerHTML = allCols.filter(c=>colIsMovable(c.id)).map(c=>{
     const active = schedCols.has(c.id);
     const activeStyle = active ? `background:${c.bg};border-color:${c.border};color:${c.text}` : '';
@@ -4503,6 +4716,15 @@ function schedShift(dir){
 }
 function schedGoToday(){ schedViewStart=schedGetMonday(new Date()); schedRender(); setTimeout(()=>{const sc=document.getElementById('sched-scroll');if(sc)sc.scrollTop=0;},50); }
 // schedSetView removed — no longer used (continuous scroll replaces view toggle)
+let colHidden=new Set();
+function colHiddenLoad(){
+  try{ colHidden=new Set(JSON.parse(localStorage.getItem('dtv_hidden_cols_v1')||'[]')); }catch(e){}
+  colHidden.forEach(id=>{ if(schedCols.size>1) schedCols.delete(id); });
+}
+function colHiddenSave(){
+  colHidden=new Set(SCHED_COLS.map(c=>c.id).filter(id=>!schedCols.has(id)));
+  try{ localStorage.setItem('dtv_hidden_cols_v1',JSON.stringify([...colHidden])); }catch(e){}
+}
 function schedToggleCol(id,btn){
   if(schedCols.has(id)){
     if(schedCols.size<=1){ showToast('At least one column must be visible'); return; }
@@ -4513,6 +4735,7 @@ function schedToggleCol(id,btn){
     if(c){ btn.style.background=c.bg; btn.style.borderColor=c.border; btn.style.color=c.text; }
     btn.classList.add('active');
   }
+  colHiddenSave();
   schedRender();
 }
 
@@ -4787,8 +5010,11 @@ function schedEntriesFor(col,ds){
   });
 }
 
+// A contractor said no from their link, and you haven't confirmed it since
+function cantMakeIt(e){ return e.reply==='no'&&!e.confirmed; }
 function schedChipLines(e){
   const l=schedChipText(e);
+  if(cantMakeIt(e)) return {...l,line1:'✕ CAN\'T MAKE IT · '+l.line1};
   return e.clientDoneAt?{...l,line1:'✓ DONE · '+l.line1}:l;
 }
 function schedChipText(e){
@@ -4896,6 +5122,7 @@ function schedVirtualInvoices(){
 
 function schedRender(){
   if(!schedViewStart) return;
+  if(curTab==='today') renderToday();
   if(colPress){ colPress.redraw=true; return; } // mid column drag: redraw when it ends
   peekHide(); // the tile it belongs to is about to be replaced
   document.documentElement.style.setProperty('--sched-row-h', '52px');
@@ -5190,7 +5417,9 @@ function schedDrop(ev,col,date){
   const span=Math.round((oldEnd-oldStart)/86400000);
   const newEnd=new Date(schedParseDate(date)); newEnd.setDate(newEnd.getDate()+span);
   schedEntries[idx]={...e,col,start:date,end:span>0?schedDateStr(newEnd):date,isPlaceholder:false,updatedAt:Date.now()};
-  schedSaveToAPI(); schedRender(); showToast('Moved'); schedDragId=null;
+  schedSaveToAPI(); schedRender(); schedDragId=null;
+  const m=schedEntries[idx], clash=clashText(m.col,findClashes(m.col,m.start,m.end,m.jobId,m.id));
+  showToast(clash?'Moved. '+clash:'Moved');
 }
 
 // Touch drag — long-press to drag (prevents accidental moves while scrolling)
@@ -5259,6 +5488,7 @@ function schedInitTouchDrag(){
 function schedCellClick(ev,col,date){ if(ev.target.classList.contains('sched-cell-add')) return; schedOpenModal(col,date); }
 
 function schedDeleteEntry(id, dateStr){
+  const was=schedEntries.find(x=>x.id===id), idsBefore=new Set(schedEntries.map(x=>x.id));
   // If a specific date is passed, remove just that day from the entry
   if(dateStr){
     const idx=schedEntries.findIndex(x=>x.id===id);
@@ -5288,6 +5518,12 @@ function schedDeleteEntry(id, dateStr){
     schedEntries=schedEntries.filter(x=>x.id!==id);
   }
   schedSaveToAPI(); schedRender();
+  if(was) showToast('Removed from the calendar',()=>{
+    // put the booking back as it was, dropping any piece the removal split off
+    const split=schedEntries.filter(x=>!idsBefore.has(x.id)&&x.jobId===was.jobId&&x.col===was.col&&x.text===was.text&&x.end===(was.end||was.start)).map(x=>x.id);
+    schedEntries=[...schedEntries.filter(x=>x.id!==id&&!split.includes(x.id)),was];
+    schedSaveToAPI(); schedRender(); showToast('Put back');
+  });
 }
 
 function schedNextWeekday(ds){
@@ -5341,6 +5577,7 @@ function semSetType(type,btn){
   document.getElementById('sem-text').placeholder=isNote?'e.g. Order roof tiles':'e.g. Second fix joinery';
   const sug=document.getElementById('sem-suggests');
   sug.innerHTML=(isNote?SUG_NOTE:SUG_JOB).map(s=>`<div class="sug-pill" onclick="document.getElementById('sem-text').value='${s}'">${s}</div>`).join('');
+  semCheckClash();
 }
 
 function schedOpenModal(col,date,editId,preJobId){
@@ -5363,6 +5600,7 @@ function schedOpenModal(col,date,editId,preJobId){
   const sug=document.getElementById('sem-suggests');
   sug.innerHTML=SUG_JOB.map(s=>`<div class="sug-pill" onclick="document.getElementById('sem-text').value='${s}'">${s}</div>`).join('');
   document.getElementById('sem-modal').classList.add('open');
+  semCheckClash();
   setTimeout(()=>document.getElementById('sem-text').focus(),80);
 }
 
@@ -5384,7 +5622,37 @@ function schedOpenEdit(id){
   schedBuildColours(e.colour||JOB_COLOURS_S[0].id);
   const sug=document.getElementById('sem-suggests');
   sug.innerHTML=(isNote?SUG_NOTE:SUG_JOB).map(s=>`<div class="sug-pill" onclick="document.getElementById('sem-text').value='${s}'">${s}</div>`).join('');
+  semCheckClash();
   document.getElementById('sem-modal').classList.add('open');
+}
+
+// Other jobs the same person is already booked on for those dates
+function findClashes(col,start,end,jobId,skipId){
+  if(!jobId||NOT_WORK.includes(col)) return [];
+  const mine={start,end:end||start}, out=[];
+  schedEntries.forEach(e=>{
+    if(e.id===skipId||e.col!==col||!e.jobId||e.jobId===jobId||e.isPlaceholder) return;
+    const a=e.start>mine.start?e.start:mine.start, z=(e.end||e.start)<mine.end?(e.end||e.start):mine.end;
+    if(a>z) return;
+    for(const d=schedParseDate(a);schedDateStr(d)<=z;d.setDate(d.getDate()+1)){
+      const ds=schedDateStr(d);
+      if(schedEntryOnDate(e,ds)&&schedEntryOnDate(mine,ds)){ out.push({e,ds}); break; }
+    }
+  });
+  return out;
+}
+function clashText(col,list){
+  if(!list.length) return '';
+  const who=(SCHED_COLS.find(c=>c.id===col)||{}).label||'They';
+  const j=id=>{ const x=jobs.find(y=>y.id===id); return x?(x.name||x.client||'another job'):'another job'; };
+  return who+' is also on '+[...new Set(list.map(c=>j(c.e.jobId)+' ('+daypFmtShort(c.ds)+')'))].slice(0,3).join(', ')+(list.length>3?' and more':'');
+}
+function semCheckClash(){
+  const v=id=>document.getElementById(id).value, box=document.getElementById('sem-clash');
+  if(schedEntryType==='note'||!v('sem-start')){ box.textContent=''; return; }
+  const end=v('sem-end')>=v('sem-start')?v('sem-end'):v('sem-start');
+  const cols=v('sem-col')==='both'?['tom','fraser']:[v('sem-col')];
+  box.textContent=cols.map(c=>clashText(c,findClashes(c,v('sem-start'),end,v('sem-job'),schedEditId))).filter(Boolean).join('. ');
 }
 
 function semSave(){
@@ -5489,6 +5757,8 @@ function peekHtml(e){
   if(job&&job.address) meta.push(job.address);
   let status='';
   if(e.virtual) status='From payment links';
+  else if(cantMakeIt(e)) status='✕ They can\'t make it'+(e.replyNote?': '+esc(e.replyNote):'');
+  else if(e.reply==='yes'&&e.confirmed) status='✓ Confirmed by them '+fmtExtraTs(e.replyAt);
   else if(e.clientDoneAt) status='✓ Client marked this done '+fmtExtraTs(e.clientDoneAt);
   else if(e.isPlaceholder) status='Added from the job start date';
   else if(e.col!=='tom'&&e.col!=='fraser'&&e.col!=='notes'&&e.type!=='note') status=e.confirmed?'✓ Dates confirmed':'Dates not confirmed';
@@ -5707,7 +5977,7 @@ function daypItemHtml(e,ds,col){
   if(isNote) tags.push(`<span class="dayp-tag">note / order</span>`);
   if(e.isPlaceholder) tags.push(`<span class="dayp-tag warn">auto from job start date</span>`);
   const isContractor=e.col!=='tom'&&e.col!=='fraser'&&!isNote;
-  if(isContractor) tags.push(e.confirmed
+  if(isContractor) tags.push(cantMakeIt(e)?`<span class="dayp-tag warn">can't make it</span>`:e.confirmed
     ? `<span class="dayp-tag ok">dates confirmed</span>`
     : `<span class="dayp-tag warn">not confirmed</span>`);
 
@@ -6079,14 +6349,19 @@ function checkReminders(){
   const items = [];
   jobs.filter(j=>!j.declined && j.stage<10).forEach(j=>{
     const name = esc(j.name||j.client||'Untitled');
-    if(j.startDate===tomorrowStr)
+    if(jobStart(j)===tomorrowStr)
       items.push({type:'start',   icon:'🗓', title:'Starting tomorrow', sub:name, jobId:j.id});
     if(isOverdue(j))
       items.push({type:'overdue', icon:'⚠️', title:'Start date passed',  sub:name, jobId:j.id});
     if(isChaseNeeded(j))
       items.push({type:'chase',   icon:'⏳', title:'Chase quote',        sub:`${name} — sent ${CHASE_DAYS}+ days ago`, jobId:j.id});
-    if(j.stage>=4 && !j.depositReceived)
+    if(j.stage===4 && !depositPaid(j))
       items.push({type:'deposit', icon:'💷', title:'Deposit pending',    sub:name, jobId:j.id});
+  });
+  // Contractors who can't make an upcoming booking: stays until it's rebooked or confirmed
+  schedEntries.filter(e=>cantMakeIt(e)&&(e.end||e.start)>=todayStr).forEach(e=>{
+    const j=jobs.find(x=>x.id===e.jobId), c=SCHED_COLS.find(x=>x.id===e.col);
+    items.unshift({type:'cant_'+e.id, icon:'🚫', title:esc((c?c.label:'Contractor')+' can\'t make it'), sub:esc([j?j.name:'',daypFmtShort(e.start),e.replyNote].filter(Boolean).join(' · ')), jobId:e.jobId||'', entryId:e.id});
   });
   // What clients have done on their page in the last 7 days
   const since=Date.now()-7*86400000;
@@ -6141,7 +6416,7 @@ function toggleNotifPanel(){
     html+=`<div class="notif-empty">No reminders right now — you're all caught up!</div>`;
   } else {
     html+=items.map(item=>`
-      <div class="notif-item" onclick="openJob('${item.jobId}');toggleNotifPanel()">
+      <div class="notif-item" onclick="${item.entryId?`schedOpenEdit('${item.entryId}')`:`openJob('${item.jobId}')`};toggleNotifPanel()">
         <div class="notif-item-icon">${item.icon}</div>
         <div class="notif-item-body">
           <div class="notif-item-title">${item.title}</div>
@@ -6637,7 +6912,7 @@ function renderClientView(data){
 // ══════════════════════════════════════════════════════════════════════════
 //  CONTRACTOR VIEW
 // ══════════════════════════════════════════════════════════════════════════
-let _ctvCode='';
+let _ctvCode='', _ctvEntries=[];
 function initContractorView(){
   if(new URLSearchParams(location.search).has('ctv')||(location.hash||'').startsWith('#ctv=')){
     showOnly('contractor-view'); document.getElementById('ctv-content').innerHTML=LINK_OFF;
@@ -6652,6 +6927,45 @@ function initContractorView(){
   return true;
 }
 
+function ctvAskWhy(id,btn){
+  const row=btn.closest('.ctv-acts');
+  row.innerHTML=`<label class="ctv-why" for="ctv-why-inp">Anything we should know? <span>(optional)</span></label>
+    <input id="ctv-why-inp" maxlength="300" placeholder="e.g. Could do the Thursday instead">
+    <button class="ctv-yes" onclick="ctvReply('${id}','no',this)">Tell Dovetail I can't make it</button>
+    <button class="ctv-no" onclick="renderContractorView(_ctvEntries)">Back</button>`;
+  document.getElementById('ctv-why-inp').focus();
+}
+async function ctvReply(id,reply,btn){
+  const e=_ctvEntries.find(x=>x.id===id), label=btn.textContent;
+  const note=reply==='no'?(document.getElementById('ctv-why-inp')||{}).value||'':'';
+  btn.disabled=true; btn.textContent='Sending…';
+  try{
+    const r=await linkCall({action:'contractorReply',link:_ctvCode,id,start:e.start,end:e.end||e.start,reply,note});
+    if(!r.success) throw new Error(r.error||'');
+    e.confirmed=r.confirmed; e.reply=r.reply;
+    renderContractorView(_ctvEntries);
+  }catch(err){
+    btn.disabled=false; btn.textContent=label;
+    alert('Could not send that. '+(err.message||'Please try again, or call us.'));
+  }
+}
+// A calendar file any phone can open. No key code goes in it.
+function ctvIcs(e){
+  const t=x=>String(x||'').replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\r?\n/g,'\\n');
+  const after=schedParseDate(e.end||e.start); after.setDate(after.getDate()+1);
+  const job=e.job||{};
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dovetail//Schedule//EN','BEGIN:VEVENT','UID:'+e.id+'@dovetail',
+    'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+e.start.replace(/-/g,''),'DTEND;VALUE=DATE:'+schedDateStr(after).replace(/-/g,''),
+    'SUMMARY:'+t('Dovetail: '+(job.name||e.text||'Booking')),'LOCATION:'+t(job.address),'DESCRIPTION:'+t(job.name?e.text:''),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function ctvCalendar(id){
+  const e=_ctvEntries.find(x=>x.id===id), a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ctvIcs(e)],{type:'text/calendar'}));
+  a.download='Dovetail '+e.start+'.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+
 async function loadContractorView(){
   if(!_ctvCode) return;
   const box=document.getElementById('ctv-content');
@@ -6661,6 +6975,7 @@ async function loadContractorView(){
     if(!Array.isArray(d.entries)) throw new Error(d.error||'');
     const name=d.name||(SCHED_COLS.find(c=>c.id===d.id)||{}).label||'you';
     document.getElementById('ctv-for').innerHTML=`<span class="ctv-for-name">Schedule for ${esc(name)}</span>`;
+    _ctvEntries=d.entries;
     renderContractorView(d.entries);
   }catch(e){
     box.innerHTML='<div class="ctv-empty">Could not load schedule — tap Refresh to try again.</div>';
@@ -6716,13 +7031,18 @@ function renderContractorView(entries){
     html+=`<div class="ctv-entry${confirmed?' ctv-confirmed':''}${isPast?' ctv-past':''}">
       <div class="ctv-entry-badges">
         <span class="ctv-badge ctv-badge-date">${fdr(e.start,e.end)}</span>
-        ${confirmed?`<span class="ctv-badge ctv-badge-confirmed">✓ Confirmed</span>`:`<span class="ctv-badge ctv-badge-prov">Provisional</span>`}
+        ${confirmed?`<span class="ctv-badge ctv-badge-confirmed">✓ Confirmed</span>`:e.reply==='no'?`<span class="ctv-badge ctv-badge-no">You can't make this</span>`:`<span class="ctv-badge ctv-badge-prov">${e.id&&!isPast?'Please confirm':'Provisional'}</span>`}
       </div>
       <div class="ctv-job-name">${esc(jobName)}</div>
       ${phase?`<div class="ctv-phase">${esc(phase)}</div>`:''}
       ${addr?`<div class="ctv-detail-row"><span class="ctv-detail-ico">📍</span>${mapsUrl?`<a class="ctv-addr-link" href="${mapsUrl}" target="_blank">${esc(addr)}</a>`:`<span>${esc(addr)}</span>`}</div>`:''}
       ${keyCode?`<div class="ctv-detail-row"><span class="ctv-detail-ico">🔑</span><div class="ctv-keycode-box">${esc(keyCode)}</div></div>`:(job&&job.keyLater?`<div class="ctv-detail-row"><span class="ctv-detail-ico">🔑</span><span>Key code will show here 3 days before you start</span></div>`:'')}
       ${notes?`<div class="ctv-detail-row" style="align-items:flex-start"><span class="ctv-detail-ico" style="margin-top:2px">ℹ️</span><div class="ctv-notes-box">${esc(notes).replace(/\n/g,'<br>')}</div></div>`:''}
+      ${e.id&&!isPast?`<div class="ctv-acts">
+        ${confirmed?'':`<button class="ctv-yes" onclick="ctvReply('${esc(e.id)}','yes',this)">${e.reply==='no'?'I can make it after all':'Confirm'}</button>`}
+        ${e.reply==='no'?'':`<button class="ctv-no" onclick="ctvAskWhy('${esc(e.id)}',this)">${confirmed?'I can no longer make it':'Can\'t make it'}</button>`}
+        <button class="ctv-no" onclick="ctvCalendar('${esc(e.id)}')">Add to calendar</button>
+      </div>`:''}
     </div>`;
   });
   document.getElementById('ctv-content').innerHTML=html;
@@ -6839,12 +7159,14 @@ window.addEventListener('resize', updateSchedHeaderTop);
 
 function schedInit(){
   schedLoadLocal();
+  colHiddenLoad();
   colOrderLoadLocal();
   contractorsLoadLocal();
   schedViewStart=schedGetMonday(new Date());
   schedInitTouchDrag();
   colDragInit();
   peekInit();
+  ['sem-col','sem-job','sem-start','sem-end'].forEach(id=>document.getElementById(id).addEventListener('change',semCheckClash));
   schedRenderToggles();
   schedRenderDropdown();
   schedSync();
@@ -6957,7 +7279,7 @@ function buildBomSection(jobId, isNew){
   if(isNew) return '';
   const j=jobs.find(x=>x.id===jobId); if(!j) return '';
   const bom=Array.isArray(j.bom)?j.bom:[];
-  const startDate=j.startDate;
+  const startDate=jobStart(j);
   let html=`<div class="modal-section" id="bom-section"><div class="sec-hd">Bill of materials &amp; ordering</div>`;
 
   if(!bom.length){
@@ -7079,8 +7401,8 @@ function buildBomSection(jobId, isNew){
 
 function bomGetPrompts(j,bom,overrides){
   const prompts=[];
-  const startDate=j.startDate;
-  if(!startDate){prompts.push({icon:'📅',title:'No start date set',body:'Add a start date to calculate ordering deadlines.'}); return prompts;}
+  const startDate=jobStart(j);
+  if(!startDate){prompts.push({icon:'📅',title:'No start date set',body:'Set a start date in Job details, or book the job on the calendar, to see when to order.'}); return prompts;}
   const today=new Date(); today.setHours(0,0,0,0);
   const pending=bom.filter(i=>!i.state||i.state==='pending');
   const overdue=pending.filter(i=>{const od=bomAddWorkingDays(startDate,bomGetLeadDays(i.name,overrides,i.ref));return od&&od<=toDateStr(today);});

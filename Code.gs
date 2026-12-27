@@ -11,6 +11,9 @@
 //  SCRIPT PROPERTIES (Project Settings → Script Properties)
 //    PASSCODE         Tom's PIN     — exactly 6 digits
 //    PASSCODE_FRASER  Fraser's PIN  — exactly 6 digits
+//    ALERT_EMAILS     Who gets email alerts, separated by commas (optional).
+//                     After setting it, run setUpAlerts once BEFORE deploying.
+//    RESTORE_DATE     Only for restoreBackup — see BACKUPS at the bottom.
 //    The rest are created and managed by this script.
 //    Changing a PIN signs that person out everywhere.
 //
@@ -24,6 +27,8 @@ const SESSION_HOURS = 12;
 const CLIENT_DAYS = 30;          // a customer's device is remembered this long after their PIN
 const KEYCODE_DAYS_BEFORE = 3;   // contractors see a key code this many days before they start
 const BACKUP_KEEP_DAYS = 30;
+const PORTAL_URL = 'https://fraserdovetail-cmyk.github.io/dovetail-jobs/';
+const MAX_ALERTS_PER_DAY = 40;
 
 // Starting phone numbers, used once if none are stored yet. Blank in GitHub.
 const SEED_PHONES = {};
@@ -40,7 +45,8 @@ const PUBLIC_ACTIONS = {
   clientLogin:    function(b) { return clientLogin(b.link, b.pin); },
   clientDone:     function(b) { return clientDone(b.link, b.access, b.id, b.done); },
   clientApprove:  function(b) { return clientApprove(b.link, b.access, b.extraId, b.value); },
-  contractorView: function(b) { return contractorView(b.link); }
+  contractorView: function(b) { return contractorView(b.link); },
+  contractorReply: function(b) { return contractorReply(b.link, b.id, b.start, b.end, b.reply, b.note); }
 };
 
 const STAFF_ACTIONS = {
@@ -382,6 +388,19 @@ function writeSchedule(entries) {
   sheet.getRange(1, 1, rows.length, 2).setValues(rows);
 }
 
+// Only the contractor writes their reply, so an older copy of the booking can't
+// undo it. Moving the booking to other dates or another person clears it.
+const REPLY_FIELDS = ['reply', 'replyAt', 'replyNote'];
+function keepReply(was, now) {
+  const seen = now.replyAt === was.replyAt;
+  REPLY_FIELDS.forEach(function(k) { delete now[k]; });
+  if (!was.replyAt) return;
+  const moved = was.col !== now.col || was.start !== now.start || (was.end || was.start) !== (now.end || now.start);
+  if (moved) { if (was.reply === 'yes') now.confirmed = false; return; }
+  REPLY_FIELDS.forEach(function(k) { if (was[k] !== undefined) now[k] = was[k]; });
+  if (!seen) now.confirmed = was.confirmed;
+}
+
 // Takes only what changed on that device and returns the full, current schedule
 function syncSchedule(upserts, deletes) {
   upserts = Array.isArray(upserts) ? upserts : [];
@@ -397,6 +416,7 @@ function syncSchedule(upserts, deletes) {
     if (change[e.id]) {
       // Only the client ticks their actions, so an older copy can't untick one
       if (e.clientDoneAt) change[e.id].clientDoneAt = e.clientDoneAt; else delete change[e.id].clientDoneAt;
+      keepReply(e, change[e.id]);
       if (!seen[e.id]) out.push(change[e.id]);
       seen[e.id] = 1;
     } else out.push(e);
@@ -569,7 +589,8 @@ function clientView(code, access) {
 function clientDone(code, access, id, done) {
   const first = clientJob(code, access);
   if (first.fail) return first.fail;
-  return write(function() {
+  let item = null;
+  const result = write(function() {
     const who = clientJob(code, access);
     if (!who.job) return who.fail;
     const entries = readSchedule();
@@ -577,14 +598,18 @@ function clientDone(code, access, id, done) {
     if (!e) return { error: 'That item has been removed. Please refresh the page.' };
     if (done) e.clientDoneAt = Date.now(); else delete e.clientDoneAt;
     writeSchedule(entries);
+    item = e;
     return { success: true, doneAt: e.clientDoneAt || 0 };
   });
+  if (item && done) alertStaff('client marked something done', [first.job.name + ' (' + first.job.client + ')', item.text]);
+  return result;
 }
 
 function clientApprove(code, access, extraId, value) {
   const first = clientJob(code, access);
   if (first.fail) return first.fail;
-  return write(function() {
+  let item = null;
+  const result = write(function() {
     const who = clientJob(code, access), job = who.job;
     if (!job) return who.fail;
     const extras = parseList(job.extras);
@@ -596,8 +621,11 @@ function clientApprove(code, access, extraId, value) {
     x.approvedValue = x.value || '';
     if (!x.status || x.status === 'pending') x.status = 'approved';
     saveField(job.id, 'extras', extras);
+    item = x;
     return { success: true, ts: x.customerApprovedAt };
   });
+  if (item) alertStaff('client approved an extra', [first.job.name + ' (' + first.job.client + ')', (item.desc || 'Extra') + (item.value ? ': £' + item.value : ' (price to be agreed)')]);
+  return result;
 }
 
 function saveField(id, col, list) {
@@ -630,14 +658,76 @@ function contractorView(code) {
       return e.col === key && !e.isPlaceholder && e.start && (e.end || e.start) >= from;
     }).sort(function(a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; }).map(function(e) {
       const j = e.jobId ? jobs[e.jobId] : null, end = e.end || e.start;
-      const now = today >= addDays(e.start, -KEYCODE_DAYS_BEFORE) && today <= end;
+      const out = e.reply === 'no' && !e.confirmed; // said they can't make it
+      const now = !out && today >= addDays(e.start, -KEYCODE_DAYS_BEFORE) && today <= end;
       return {
-        start: e.start, end: end, text: e.text || '', confirmed: !!e.confirmed,
+        id: e.id, start: e.start, end: end, text: e.text || '', confirmed: !!e.confirmed, reply: e.reply || '',
         job: j ? { name: j.name, address: j.address, notes: j.contractorNotes,
-                   keyCode: now ? j.keyCode : '', keyLater: !!j.keyCode && !now && today < e.start } : null
+                   keyCode: now ? j.keyCode : '', keyLater: !!j.keyCode && !now && !out && today < e.start } : null
       };
     })
   };
+}
+
+// "I can make it" / "I can't". They must be answering the dates on file now.
+function contractorReply(code, id, start, end, reply, note) {
+  const key = linkKey('contractor', code);
+  if (!key) return BAD_LINK;
+  if (reply !== 'yes' && reply !== 'no') return { error: 'Please choose an answer' };
+  let done = null;
+  const result = write(function() {
+    const entries = readSchedule();
+    const e = entries.find(function(x) { return x.id === id && x.col === key && !x.isPlaceholder; });
+    if (!e || e.start !== start || (e.end || e.start) !== end) return { error: 'These dates have changed. Please refresh the page.' };
+    if (end < todayStr()) return { error: 'This booking has finished.' };
+    e.reply = reply;
+    e.replyAt = Date.now();
+    e.replyNote = reply === 'no' ? String(note || '').trim().slice(0, 300) : '';
+    e.confirmed = reply === 'yes';
+    writeSchedule(entries);
+    done = e;
+    return { success: true, confirmed: e.confirmed, reply: e.reply };
+  });
+  if (done && reply === 'no') {
+    const c = getContractors(), custom = c.contractors.find(function(x) { return x.id === key; });
+    const job = getJobs().find(function(j) { return j.id === done.jobId; });
+    alertStaff((custom ? custom.label : c.labels[key] || CONTRACTOR_NAMES[key] || key.charAt(0).toUpperCase() + key.slice(1)) + " can't make it",
+      [(job ? job.name + ' (' + job.client + ')' : ''), 'Dates: ' + start + (end !== start ? ' to ' + end : ''), done.text ? 'Work: ' + done.text : '',
+       done.replyNote ? 'They said: ' + done.replyNote : '']);
+  }
+  return result;
+}
+const CONTRACTOR_NAMES = { barnetts: 'Plumbing', sec: 'Electrician', kbc: 'Bricklayer', roofer: 'Roofer', painter: 'Painter', flooring: 'Flooring' };
+
+// ════════════════════════════════════════════════════════════════════════════
+//  EMAIL ALERTS
+// ════════════════════════════════════════════════════════════════════════════
+
+function alertEmails() {
+  return (props().getProperty('ALERT_EMAILS') || '').split(',').map(function(x) { return x.trim(); })
+    .filter(function(x) { return /^[^@\s]+@[^@\s]+$/.test(x); }).join(',');
+}
+
+// Never lets an email problem spoil what the client or contractor just did
+function alertStaff(title, lines) {
+  try {
+    const to = alertEmails();
+    if (!to) return;
+    const today = todayStr(), sent = JSON.parse(props().getProperty('alerts_sent') || '{}');
+    const n = sent.day === today ? sent.n : 0;
+    if (n >= MAX_ALERTS_PER_DAY) return;
+    props().setProperty('alerts_sent', JSON.stringify({ day: today, n: n + 1 }));
+    MailApp.sendEmail(to, 'Dovetail portal: ' + title, title + '\n\n' + lines.filter(Boolean).join('\n') + '\n\nOpen the portal: ' + PORTAL_URL);
+  } catch (err) { Logger.log('Alert not sent: ' + err); }
+}
+
+// Run once from the editor after setting ALERT_EMAILS. Google asks for
+// permission to send email; do this BEFORE deploying a new version.
+function setUpAlerts() {
+  const to = alertEmails();
+  if (!to) throw new Error('First add ALERT_EMAILS in Project Settings → Script Properties');
+  MailApp.sendEmail(to, 'Dovetail portal: alerts are on', 'You will get an email when a client approves an extra or marks something done, and when a contractor can\'t make it.');
+  Logger.log('Test email sent to ' + to);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -678,4 +768,32 @@ function runBackup(today) {
     const m = /(\d{4}-\d{2}-\d{2})$/.exec(s.getName());
     if ((!m || m[1] < oldest) && book.getSheets().length > 1) book.deleteSheet(s);
   });
+}
+
+// Puts the portal back to how it was at the start of a given day.
+//  1. Add a Script Property RESTORE_DATE, e.g. 2026-12-27
+//  2. Run restoreBackup from the editor
+// Today's data is copied to the backup spreadsheet first, so it can be undone.
+function restoreBackup() {
+  const date = (props().getProperty('RESTORE_DATE') || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('First add RESTORE_DATE in Script Properties, like 2026-12-27');
+  withLock(function() {
+    const book = SpreadsheetApp.openById(props().getProperty('backup_sheet')), ss = getSpreadsheet();
+    const tabs = [getJobsSheet(), ss.getSheetByName('Schedule'), ss.getSheetByName('Contractors')].filter(Boolean);
+    const pairs = tabs.map(function(tab) { return { tab: tab, from: book.getSheetByName(tab.getName() + ' ' + date) }; });
+    const missing = pairs.filter(function(x) { return !x.from; });
+    if (missing.length) throw new Error('No backup for ' + date + ' of: ' + missing.map(function(x) { return x.tab.getName(); }).join(', '));
+    const stamp = Utilities.formatDate(new Date(), TZ, 'HH.mm.ss');
+    pairs.forEach(function(x) { x.tab.copyTo(book).setName(x.tab.getName() + ' before restore ' + stamp + ' ' + todayStr()); });
+    pairs.forEach(function(x) {
+      const rows = Math.max(x.from.getLastRow(), 1), cols = Math.max(x.from.getLastColumn(), 1), src = x.from.getRange(1, 1, rows, cols);
+      const values = src.getValues(), formats = src.getNumberFormats();
+      x.tab.clearContents();
+      const dest = x.tab.getRange(1, 1, rows, cols);
+      dest.setNumberFormats(formats);
+      dest.setValues(values);
+    });
+  });
+  props().deleteProperty('RESTORE_DATE'); // so it can't be run twice by accident
+  Logger.log('Restored ' + date + ': ' + getJobs().length + ' jobs, ' + readSchedule().length + ' bookings. Refresh the portal on every device.');
 }
