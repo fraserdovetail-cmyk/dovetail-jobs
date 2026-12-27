@@ -795,12 +795,20 @@ textarea.pp-input{resize:vertical;min-height:80px}
 .ca-note{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .cv-job-hd:has(.cv-job-name:empty){display:none}
 .clm-ft{gap:8px}
-.cv-chip-note{display:block;font-size:7.5px;font-weight:500;opacity:0.8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv-plan{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
-.cv-plan-row{padding:10px 0;border-bottom:1px solid var(--border)}
-.cv-plan-row:last-child{border-bottom:none;padding-bottom:0}
-.cv-plan-when{font-size:12px;color:var(--muted);margin-bottom:2px}
+.cv-plan-week{font-size:13px;font-weight:700;color:var(--charcoal);padding:14px 0 2px}
+.cv-plan-week:first-of-type{padding-top:4px}
+.cv-plan-row{display:grid;grid-template-columns:172px 120px minmax(0,1fr);gap:2px 14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--border)}
+.cv-plan-row:last-child{border-bottom:none}
+.cv-daybox .cv-plan-row{grid-template-columns:120px minmax(0,1fr)}
+.cv-plan-when{font-size:13px;color:var(--muted)}
+.cv-plan-who{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv-plan-text{font-size:14px;line-height:1.45;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .cv-plan-row{grid-template-columns:minmax(0,1fr) auto}
+  .cv-plan-text{grid-column:1/-1}
+  .cv-daybox .cv-plan-row{grid-template-columns:minmax(0,1fr)}
+}
 .sem-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
 .cv-gate{padding:22px 18px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius)}
 .cv-gate label{display:block;font-size:17px;font-weight:600;margin-bottom:6px}
@@ -822,7 +830,7 @@ textarea.pp-input{resize:vertical;min-height:80px}
   padding-top:max(16px,calc(env(safe-area-inset-top,0px) + 16px))}
 .cv-brand-main{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:#fff;letter-spacing:.04em}
 .cv-brand-sub{font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:.18em;text-transform:uppercase;margin-top:2px}
-.cv-body{max-width:680px;margin:0 auto;padding:18px 14px 48px}
+.cv-body{max-width:860px;margin:0 auto;padding:18px 14px 48px}
 .cv-job-hd{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
 .cv-job-name{font-size:18px;font-weight:700;color:var(--charcoal);margin-bottom:3px}
 .cv-job-meta{font-size:13px;color:var(--muted)}
@@ -831,16 +839,38 @@ textarea.pp-input{resize:vertical;min-height:80px}
 .cv-leg-chip{font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px}
 .cv-month{margin-bottom:20px}
 .cv-month-title{font-size:12px;font-weight:700;color:var(--sage-dark);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
-.cv-cal{width:100%;border-collapse:collapse}
-.cv-cal th{padding:6px 3px;text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--sage-light);color:var(--sage-dark);border:1px solid var(--border)}
-.cv-cal td{height:58px;border:1px solid var(--border);vertical-align:top;padding:3px;width:14.28%}
-.cv-cal td.cv-empty,.cv-cal td.cv-we{background:#FAFAFA}
-.cv-dn{font-size:9.5px;font-weight:500;color:var(--hint);width:16px;height:16px;
-  display:inline-flex;align-items:center;justify-content:center;margin-bottom:2px}
-.cv-dn.cv-today{background:var(--green);color:#fff;border-radius:50%}
-.cv-cal td.cv-has-work .cv-dn{color:var(--charcoal);font-weight:700}
-.cv-chip{font-size:8.5px;font-weight:600;padding:2px 5px;border-radius:3px;margin-bottom:2px;
-  display:flex;align-items:center;gap:3px;line-height:1.4;overflow:hidden}
+/* every column is a seventh, and every week in a month is the same height */
+.cv-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.cv-dow{padding:7px 2px;text-align:center;font-size:11px;font-weight:600;background:var(--sage-light);color:var(--sage-dark)}
+.cv-weeks{display:grid;grid-column:1/-1;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:1fr;gap:1px}
+.cv-day{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-width:0;min-height:76px;margin:0;padding:4px;border:none;background:var(--white);text-align:left;font-family:'Inter',sans-serif;color:var(--text)}
+.cv-day.cv-we,.cv-day.cv-empty{background:#F7F7F5}
+button.cv-day{cursor:pointer}
+button.cv-day:hover{background:var(--sage-light)}
+button.cv-day:focus-visible{outline:2px solid var(--sage-dark);outline-offset:-2px}
+button.cv-day[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--sage)}
+.cv-dn{font-size:12px;font-weight:500;color:var(--muted);width:20px;height:20px;display:flex;align-items:center;justify-content:center;margin-bottom:3px}
+.cv-dn.cv-today{background:var(--green);color:#fff !important;border-radius:50%}
+.cv-has-work .cv-dn{color:var(--charcoal);font-weight:700}
+.cv-day>*{flex-shrink:0}
+#toast:empty{display:none}
+.cv-chip{font-size:11px;font-weight:600;line-height:1.35;padding:2px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-daybox{margin-top:8px;padding:12px 14px;background:var(--white);border:1px solid var(--sage);border-radius:var(--radius-sm)}
+.cv-daybox-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.cv-daybox .cv-plan-row:last-child{padding-bottom:0}
+.cv-hint{font-size:12px;color:var(--muted);margin-bottom:12px}
+.cv-earlier{margin-bottom:18px}
+.cv-earlier summary{font-size:13px;font-weight:500;color:var(--sage-dark);cursor:pointer;padding:6px 0;margin-bottom:8px}
+@media(max-width:600px){
+  .cv-day{min-height:62px;padding:3px 2px}
+  .cv-dn{font-size:11px;width:18px;height:18px;margin-bottom:2px}
+  .cv-chip{font-size:8.5px;padding:2px;letter-spacing:-0.02em;text-overflow:clip}
+  .cv-chip .cv-chip-tick{display:none}
+}
+@media print{
+  .cv-month,.cv-plan-row,.cv-extra-row,.cv-pmt-row,.cv-actions{break-inside:avoid}
+  .cv-hint,.cv-earlier,#cv-notes-form{display:none}
+}
 .cv-chip-tick{flex-shrink:0;font-style:normal}
 .cv-footer{margin-top:20px;padding:14px;border-top:1px solid var(--border);
   font-size:11px;color:var(--hint);text-align:center;line-height:1.8}
@@ -6347,24 +6377,28 @@ function renderClientView(data){
   // Legend
   if(cols.length){
     document.getElementById('cv-legend').innerHTML=
-      '<span class="cv-leg-label">Contractors:</span>'+
+      '<span class="cv-leg-label">Team:</span>'+
       cols.map(c=>`<span class="cv-leg-chip" style="background:${esc(c.bg)};color:${esc(c.text)}">${esc(c.label)}</span>`).join('');
   }
-  // Build dateStr → [{col, confirmed}]
+  // date → [{col, all confirmed?, notes}], one chip per person per day
   const dateMap={};
   entries.forEach(e=>{
     const col=cols.find(c=>c.id===e.col); if(!col) return;
     const cur=new Date(e.start+'T12:00:00'), end=new Date((e.end||e.start)+'T12:00:00');
     while(cur<=end){
-      const dow=cur.getDay();
-      if(dow!==0&&dow!==6){
-        const ds=schedDateStr(cur);
-        if(!dateMap[ds]) dateMap[ds]=[];
-        if(!dateMap[ds].some(x=>x.id===col.id)) dateMap[ds].push({...col,confirmed:e.confirmed,entryText:e.text||''});
+      const ds=schedDateStr(cur), dow=cur.getDay();
+      // longer bookings skip weekends; work booked to start on one still shows
+      if((dow!==0&&dow!==6)||ds===e.start){
+        const day=dateMap[ds]=dateMap[ds]||[];
+        let ch=day.find(x=>x.id===col.id);
+        if(!ch) day.push(ch={...col,confirmed:true,notes:[]});
+        ch.confirmed=ch.confirmed&&!!e.confirmed;
+        if(e.text) ch.notes.push(e.text);
       }
       cur.setDate(cur.getDate()+1);
     }
   });
+  const whoChip=(c,ok)=>`<span class="cv-plan-who" style="background:${esc(c.bg)};color:${esc(c.text)}">${ok?'✓ ':''}${esc(c.label)}</span>`;
   // Build invoice date map from paymentLinks — no manual entry needed
   const invDates=Array.isArray(data.invoiceDates)?data.invoiceDates:[];
   const pl=data.paymentLinks;
@@ -6392,39 +6426,57 @@ function renderClientView(data){
       const daysInMo=new Date(yr,mo+1,0).getDate();
       const firstDow=new Date(yr,mo,1).getDay(), startPad=firstDow===0?6:firstDow-1;
       const rows=Math.ceil((startPad+daysInMo)/7);
-      let tbody='';
-      for(let r=0;r<rows;r++){
-        let row='<tr>';
-        for(let c=0;c<7;c++){
-          const dayNum=r*7+c-startPad+1;
-          if(dayNum<1||dayNum>daysInMo){ row+='<td class="cv-empty"></td>'; continue; }
-          const ds=yr+'-'+String(mo+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0');
-          const isWeekend=c>=5, isToday=ds===todayStr, chips=dateMap[ds]||[];
-          const chipsHtml=chips.map(ch=>
-            `<div class="cv-chip" style="background:${ch.bg};color:${ch.text}">
-              ${ch.confirmed?'<i class="cv-chip-tick">✓</i>':''}<span>${esc(ch.label)}</span>${ch.entryText?`<span class="cv-chip-note">${esc(ch.entryText)}</span>`:''}
-            </div>`).join('');
-          const invBadge=invMap[ds]?`<span class="cv-inv-badge">£ ${esc(invMap[ds])}</span>`:'';
-          row+=`<td class="${isWeekend?'cv-we':''}${(chips.length||invMap[ds])?' cv-has-work':''}">
-            <div class="cv-dn${isToday?' cv-today':''}">${dayNum}</div>${chipsHtml}${invBadge}</td>`;
-        }
-        tbody+=row+'</tr>';
+      let days='';
+      for(let i=0;i<rows*7;i++){
+        const dayNum=i-startPad+1;
+        if(dayNum<1||dayNum>daysInMo){ days+='<div class="cv-day cv-empty"></div>'; continue; }
+        const ds=yr+'-'+String(mo+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0');
+        const chips=dateMap[ds]||[], inv=invMap[ds], busy=chips.length||inv;
+        const inner=`<span class="cv-dn${ds===todayStr?' cv-today':''}">${dayNum}</span>`+
+          chips.map(ch=>`<div class="cv-chip" style="background:${esc(ch.bg)};color:${esc(ch.text)}">${ch.confirmed?'<i class="cv-chip-tick">✓ </i>':''}${esc(ch.label)}</div>`).join('')+
+          (inv?`<span class="cv-inv-badge">£ ${esc(inv)}</span>`:'');
+        const cls='cv-day'+(i%7>4?' cv-we':'')+(busy?' cv-has-work':'');
+        days+=busy?`<button type="button" class="${cls}" data-day="${ds}" aria-expanded="false">${inner}</button>`:`<div class="${cls}">${inner}</div>`;
       }
       return `<div class="cv-month"><div class="cv-month-title">${MNAMES[mo]} ${yr}</div>
-        <table class="cv-cal"><thead><tr>${DOW.map(d=>`<th>${d}</th>`).join('')}</tr></thead>
-        <tbody>${tbody}</tbody></table></div>`;
+        <div class="cv-cal">${DOW.map(d=>`<div class="cv-dow">${d}</div>`).join('')}<div class="cv-weeks">${days}</div></div></div>`;
     }
 
-    document.getElementById('cv-months').innerHTML=months.map(renderCvMonth).join('');
+    // Start at this month; finished months fold away
+    const thisMonth=todayStr.slice(0,7), key=d=>schedDateStr(d).slice(0,7);
+    let past=months.filter(d=>key(d)<thisMonth), next=months.filter(d=>key(d)>=thisMonth);
+    if(!next.length) next=[past.pop()];
+    const box=document.getElementById('cv-months');
+    box.innerHTML=(past.length?`<details class="cv-earlier"><summary>Show earlier months</summary>${past.map(renderCvMonth).join('')}</details>`:'')+
+      '<div class="cv-hint">Tap a day to see what\'s planned.</div>'+next.map(renderCvMonth).join('');
+    // Tap a day: its notes open under that month
+    box.onclick=ev=>{
+      const b=ev.target.closest('button[data-day]'); if(!b) return;
+      const wasOpen=b.getAttribute('aria-expanded')==='true';
+      box.querySelectorAll('.cv-daybox').forEach(x=>x.remove());
+      box.querySelectorAll('button[aria-expanded="true"]').forEach(x=>x.setAttribute('aria-expanded','false'));
+      if(wasOpen) return;
+      b.setAttribute('aria-expanded','true');
+      const ds=b.dataset.day, el=document.createElement('div');
+      el.className='cv-daybox';
+      el.innerHTML=`<div class="cv-daybox-title">${dayTxt(ds)}</div>`+
+        (dateMap[ds]||[]).map(c=>`<div class="cv-plan-row">${whoChip(c,c.confirmed)}<div class="cv-plan-text">${esc(c.notes.join('\n')||'On site')}</div></div>`).join('')+
+        (invMap[ds]?`<div class="cv-plan-row"><span class="cv-plan-when">Payment</span><div class="cv-plan-text">${esc(invMap[ds])} invoice</div></div>`:'');
+      b.closest('.cv-month').appendChild(el);
+      el.scrollIntoView({block:'nearest'});
+    };
   }
 
   // Work planned: the tile notes in full, as the calendar squares only fit a word or two
   const today=schedDateStr(new Date()), SMO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], SDO=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const dayTxt=ds=>{ const d=schedParseDate(ds); return SDO[d.getDay()]+' '+d.getDate()+' '+SMO[d.getMonth()]; };
   const plan=entries.filter(e=>e.text&&(e.end||e.start)>=today).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0);
+  const weekOf=ds=>schedDateStr(schedGetMonday(schedParseDate(ds<today?today:ds)));
+  let week='';
   document.getElementById('cv-plan').innerHTML=plan.length?`<div class="cv-plan"><div class="cv-extras-title">Work planned</div>${plan.map(e=>{
-    const c=cols.find(x=>x.id===e.col);
-    return `<div class="cv-plan-row"><div class="cv-plan-when">${dayTxt(e.start)}${e.end&&e.end!==e.start?' – '+dayTxt(e.end):''}${c?' · '+esc(c.label):''}${e.confirmed?' ✓':''}</div><div class="cv-plan-text">${esc(e.text)}</div></div>`;
+    const c=cols.find(x=>x.id===e.col), w=weekOf(e.start), head=w!==week?`<div class="cv-plan-week">Week of ${dayTxt(w).slice(4)}</div>`:'';
+    week=w;
+    return head+`<div class="cv-plan-row"><div class="cv-plan-when">${dayTxt(e.start)}${e.end&&e.end!==e.start?' – '+dayTxt(e.end):''}</div>${c?whoChip(c,e.confirmed):'<span></span>'}<div class="cv-plan-text">${esc(e.text)}</div></div>`;
   }).join('')}</div>`:'';
 
   // Extras section
